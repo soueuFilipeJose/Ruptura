@@ -2,14 +2,17 @@
 
 # Ruptura
 
-Duelo 2D de artes marciais com dois lutadores e uma arena, o Altar do Poente. Abra **index.html** no navegador com as pastas **art** e **src** ao lado. O jogo funciona offline.
+Jogo de luta 2D em português. No Altar do Poente, três lutadores disputam duelos de até 60 segundos por round. Vence quem conquistar dois rounds. Empates não dão ponto.
 
-- **Rael** usa o Punho de Brasa para avançar em chamas. Aproxime-se antes de atacar. Do outro lado da arena, o golpe não alcança o rival.
-- **Maíra** lança a Maré Crescente. Mantenha distância para ter tempo de reagir caso o rival salte sobre a onda.
+Abra **index.html** com as pastas **art** e **src** ao lado. O jogo funciona offline. Na seleção, toque em **J1**, **J2** ou **CPU** e escolha o retrato correspondente. As setas laterais escolhem o personagem. As verticais mudam o jogador em edição. O botão ⇄ troca os lados.
 
-## Como jogar
+## Lutadores
 
-Escolha o modo contra a CPU (fácil, normal ou difícil) ou dois jogadores no mesmo teclado. Selecione o lutador do J1 e confirme em **Lutar**. No celular, há comandos por toque para o J1 contra a CPU. O segundo jogador usa teclado.
+- **Blue** invoca chuva, controla água e descarrega raios. Gota Cortante, Nuvem de Chuva, Fonte Pluvial e Rasteira de Maré molham o adversário por 4 s. A próxima descarga soma 5 de dano e remove o efeito. O especial **Juízo da Tempestade** marca o chão antes de atingir a área. Saia do círculo para escapar.
+- **Rael** ganha terreno com fogo. **Punho de Brasa** percorre parte da arena em velocidade. Use Erupção para pressionar quem espera à distância.
+- **Maíra** luta a distância com **Maré Crescente**. Redemoinho puxa o rival para perto, permitindo emendar um golpe curto.
+
+## Controles
 
 | Ação | J1 | J2 |
 |---|---|---|
@@ -20,23 +23,52 @@ Escolha o modo contra a CPU (fácil, normal ou difícil) ou dois jogadores no me
 | Chute | K | 2 |
 | Especial | L | 3 |
 
-Os números funcionam na fileira superior e no teclado numérico. **Esc** ou **P** pausa e retoma o duelo. Os ícones de som e tela cheia ficam disponíveis nos navegadores compatíveis.
+Os números funcionam na fileira superior e no teclado numérico. Use **Esc** ou **P** para pausar. A lista de golpes fica na seleção, na pausa e em **Como jogar**. No celular, deslize o direcional de oito posições e ataque com o outro polegar. O modo local para dois jogadores usa um teclado compartilhado.
 
-- Vença dois rounds. Cada round dura 60 segundos de combate. Em caso de empate, ninguém marca ponto.
-- Para arrancar, toque duas vezes na mesma direção. Para uma voadora, ataque no ar.
-- Ao acertar um soco, pressione soco outra vez e finalize com chute. Os golpes que erram têm um tempo de recuperação.
-- Segure a defesa para bloquear golpes comuns. Um especial bloqueado ainda tira 4 de vida. Defenda no instante do contato para aparar sem dano e recuperar energia.
-- Cada especial consome uma das duas divisões de energia. Ela se recupera com o tempo, ao atacar com sucesso e ao receber ou bloquear ataques.
+Toque duas vezes na mesma direção para arrancar. Defenda no instante do contato para aparar. Uma defesa comum corta todo o dano dos golpes normais e das técnicas, mas deixa passar 4 de dano dos especiais. Cada especial consome 50 de energia. Ela volta com o tempo e ao trocar golpes.
+
+## Meias-luas
+
+Complete o arco e toque em soco ou chute. As técnicas de meia-lua não gastam energia. A tabela mostra o personagem olhando para a direita. Inverta esquerda e direita após cruzar o rival. No jogo, use os botões de direção e de tamanho do arco para consultar as duas formas.
+
+| Final | Arco curto | Arco completo | Soco | Chute |
+|---|---|---|---|---|
+| Frente | ↓ ↘ → | ← ↙ ↓ ↘ → | Projétil | Avanço |
+| Trás | ↓ ↙ ← | → ↘ ↓ ↙ ← | Marca o alvo no chão | Recua e contra-ataca |
+| Cima | → ↗ ↑ | ↓ ↘ → ↗ ↑ | Gancho | Chute antiaéreo |
+| Baixo | → ↘ ↓ | ↑ ↗ → ↘ ↓ | Coluna elemental | Rasteira |
+
+Para fazer **↓ ↘ → + soco** no J1, segure S, pressione D com S ainda apertado, solte S e pressione J. O jogo mostra a sequência de direções no topo da tela e o nome do golpe reconhecido.
+
+| Comando | Rael | Maíra | Blue |
+|---|---|---|---|
+| Frente + soco | Centelha | Flecha de Água | Gota Cortante |
+| Frente + chute | Passo de Brasa | Surfe de Combate | Passo de Raio |
+| Trás + soco | Erupção | Redemoinho | Nuvem de Chuva |
+| Trás + chute | Isca de Fogo | Ressaca | Arco Voltaico |
+| Cima + soco | Punho Solar | Nascente | Trovão Ascendente |
+| Cima + chute | Asa de Fênix | Lua de Espuma | Chute de Tormenta |
+| Baixo + soco | Fenda Ardente | Gêiser | Fonte Pluvial |
+| Baixo + chute | Rasteira de Cinzas | Correnteza | Rasteira de Maré |
+
+## Combos para treinar
+
+Comece perto do rival. Pressione o próximo comando assim que o golpe anterior acertar. Um ataque no vazio precisa terminar antes do próximo.
+
+- **Quatro acertos** — J, J, → ↗ ↑ + J, → ↗ ↑ + K. O gancho lança o oponente e o chute o alcança no ar.
+- **Rasteira e coluna** — → ↘ ↓ + K, → ↘ ↓ + J.
+- **Avanço e retorno** — ↓ ↘ → + K, ↓ ↙ ← + K.
+- **Preparação da Blue** — ↓ ↙ ← + J para chamar a chuva. Enquanto o indicador de alvo molhado estiver ativo, use ↓ ↘ → + K ou L. O adversário ainda pode se defender.
 
 ## Desenvolvimento
 
-O jogo usa JavaScript, Canvas 2D e Web Audio. A simulação roda em passos fixos de 60 Hz. A renderização usa 32 desenhos por personagem. Os módulos ficam em **src**. O arquivo **duel.js** concentra regras e CPU, **render.js** controla as animações e o placar, **game.js** controla os menus e entradas, **sound.js** gera o áudio e **style.css** define a interface.
+A simulação de combate em JavaScript roda a 60 Hz. O jogo usa Canvas 2D, Web Audio e 36 desenhos por lutador. As regras ficam em **src/duel.js**, os perfis e as técnicas em **src/roster.js** e o reconhecimento de meias-luas em **src/motion.js**.
 
-Com Node.js 20 ou superior, execute na raiz do projeto para testar e gerar um HTML portátil.
+Com Node.js 20 ou superior, rode os testes e gere uma cópia portátil na raiz do projeto.
 
 ```sh
 node --test tests/*.test.cjs
 node tools/portable.cjs
 ```
 
-O arquivo **Ruptura.html** gerado incorpora o código, as ilustrações e as fontes. Pode ser copiado sozinho. A fonte Barlow Condensed é distribuída sob a [SIL Open Font License 1.1](art/fonts/OFL.txt).
+O arquivo **Ruptura.html** incorpora o código, as ilustrações e as fontes. Pode ser copiado sozinho. A fonte Barlow Condensed é distribuída sob a [SIL Open Font License 1.1](art/fonts/OFL.txt).
