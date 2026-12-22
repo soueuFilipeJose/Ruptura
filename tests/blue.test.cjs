@@ -122,3 +122,23 @@ test('CPU com Blue usa técnicas de meia-lua e conclui a partida',()=>{
   }
   assert.ok(moves.size>=2);assert.deepEqual(d.wins,[0,2]);
 });
+
+test('As 40 poses da Blue têm manoplas dentro dos recortes e a invocação conserva a altura da guarda',()=>{
+  const {frames,arms}=require('../src/blue.js');
+  assert.equal(frames.length,40);
+  assert.equal(arms.length,frames.length);
+  for(const [i,[l,t,r,b,pivot,scale]] of frames.entries()){
+    assert.ok(l>=0 && t>=0 && l<pivot && pivot<r && t<b && scale>0);
+    assert.ok(r<=(i<32?1254:1774) && b<=(i<32?1254:887));
+    assert.ok(arms[i].length>0);
+    for(const [ex,ey,hx,hy] of arms[i]){
+      assert.ok([ex,hx].every(x=>x>=l && x<r),'Posição horizontal na pose '+i);
+      assert.ok([ey,hy].every(y=>y>=t && y<b),'Posição vertical na pose '+i);
+    }
+  }
+  // Medições dos desenhos, sem contar o braço levantado.
+  const height=(index,top)=>(frames[index][3]-top)*frames[index][5];
+  for(const [i,top] of [[35,23],[36,469],[37,469],[38,469],[39,469]]){
+    assert.ok(Math.abs(height(i,top)-height(0,11))<1);
+  }
+});

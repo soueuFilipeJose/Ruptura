@@ -20,17 +20,18 @@
       i, id, x: i ? 914 : 366, y: 0, vx: 0, vy: 0, face: i ? -1 : 1,
       health: 100, energy: 50, move: '', frame: 0, landed: false, walk: 0,
       stun: 0, guard: false, block: 0, parry: 0, parryLock: 0, wasGuard: false,
-      dash: 0, dashDir: 0, dashLock: 0, queue: '', ttl: 0, combo: 0, lastHit: -100,
+      dash: 0, dashDir: 0, dashLock: 0, queue: '', ttl: 0, combo: 0, comboDamage: 0, lastHit: -100,
       flash: 0, dry: 0, landing: 0, wet: 0, banner: 0, title: "", attackId: 0, trace: "", traceTime: 0
     };
   }
 
   class Duel {
-    constructor(first = 0, cpu = true, difficulty = 1, random = Math.random, rival = first===0 ? 1 : 0) {
+    constructor(first = 0, cpu = true, difficulty = 1, random = Math.random, rival = first===0 ? 1 : 0, training = false) {
       if (!cast[first] || !cast[rival] || first===rival) throw new RangeError('Escolha dois lutadores diferentes.');
       this.first = first;
       this.rival = rival;
-      this.cpu = cpu;
+      this.training = training;
+      this.cpu = training || cpu;
       this.difficulty = difficulty;
       this.random = random;
       this.wins = [0, 0];
@@ -44,9 +45,14 @@
       this.fighters = [actor(0, this.first), actor(1, this.rival)];
       this.shots = [];
       this.fields = [];
-      this.phase = 'intro';
+      this.phase = this.training ? 'fight' : 'intro';
       this.elapsed = 0;
-      this.time = 60 * TICKS;
+      this.time = this.training ? Infinity : 60 * TICKS;
+      if (this.training) {
+        this.fighters[0].x = 556;
+        this.fighters[1].x = 724;
+        for (const p of this.fighters) p.energy = 100;
+      }
       this.tick = 0;
       this.freeze = 0;
       this.winner = -1;
@@ -60,6 +66,7 @@
 
     // A CPU reage em intervalos, com decisões limitadas pelo nível.
     decide() {
+      if (this.training) return empty();
       const [enemy, me] = this.fighters;
       const b = this.brain, level = this.difficulty, rng = this.random;
       if (b.wait-- > 0) return {dir: b.input.dir, guard: b.input.guard};
@@ -267,6 +274,7 @@
       if (t.y > 0) t.vy = Math.min(3, t.vy);
       const discharge=!!(m.electric && t.wet);
       const damage=m.damage+(discharge?5:0);
+      p.comboDamage = (p.combo===1 ? 0 : p.comboDamage) + damage;
       if (m.water) t.wet=240;
       if (discharge) { t.wet=0; this.emit('discharge',at); }
       if (m.launch) t.vy=m.launch;
@@ -343,6 +351,12 @@
       this.update(b,a,opponent);
       this.separate();
       this.collisions();
+      if (this.training) {
+        // O alvo mantém recuo, lançamentos e efeitos elementais para testar combos.
+        a.energy = b.energy = 100;
+        if (a.lastHit >= 0 && this.tick - a.lastHit >= 90 && !b.stun && !b.y) b.health = 100;
+        return;
+      }
       this.time--;
       if (!a.health || !b.health || this.time <= 0) {
         this.winner = a.health === b.health ? -1 : Number(b.health > a.health);

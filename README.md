@@ -4,7 +4,15 @@
 
 Jogo de luta 2D em português. No Altar do Poente, três lutadores disputam duelos de até 60 segundos por round. Vence quem conquistar dois rounds. Empates não dão ponto.
 
-Abra **index.html** com as pastas **art** e **src** ao lado. O jogo funciona offline. Na seleção, toque em **J1**, **J2** ou **CPU** e escolha o retrato correspondente. As setas laterais escolhem o personagem. As verticais mudam o jogador em edição. O botão ⇄ troca os lados.
+Abra **index.html** com as pastas **art** e **src** ao lado. O jogo funciona offline. Na seleção, toque em **J1**, **J2** ou **CPU** e escolha um rosto no centro. As ilustrações laterais mostram a dupla escolhida. As setas laterais escolhem o personagem. As verticais mudam o jogador em edição. O botão ⇄ troca os lados.
+
+## Arcade
+
+**Treino** é a única opção do Arcade. Selecione seu lutador e o alvo e pressione **Treinar**. Na dificuldade **CPU parada**, o alvo recebe golpes e pode ser lançado ao ar, mas nunca anda, ataca ou se defende por conta própria.
+
+O tempo é livre, a energia fica cheia e a luta continua mesmo com a barra de vida zerada. Após 1,5 s sem acertos, o alvo no chão recupera a vida. O placar abaixo dos lutadores mostra os acertos e o dano da última sequência.
+
+Pressione **R** ou toque no botão de reinício para limpar a arena e voltar às posições iniciais. Para mudar a dupla, pause e escolha **Trocar lutadores**. Os modos **Contra a CPU** e **Dois jogadores** ficam no menu principal.
 
 ## Lutadores
 
@@ -62,7 +70,9 @@ Comece perto do rival. Pressione o próximo comando assim que o golpe anterior a
 
 ## Desenvolvimento
 
-A simulação de combate em JavaScript roda a 60 Hz. O jogo usa Canvas 2D, Web Audio e 36 desenhos por lutador. As regras ficam em **src/duel.js**, os perfis e as técnicas em **src/roster.js** e o reconhecimento de meias-luas em **src/motion.js**.
+A simulação de combate em JavaScript roda a 60 Hz. O jogo usa Canvas 2D e Web Audio. As regras ficam em **src/duel.js**, os perfis e as técnicas em **src/roster.js** e o reconhecimento de meias-luas em **src/motion.js**.
+
+**src/menu.js** desenha a seleção e o Arcade. Rael e Maíra usam 36 desenhos cada. **src/blue.js** define os recortes e os pontos das manoplas nas 40 poses de Blue. A escala da invocação usa a distância dos pés ao topo do cabelo. **src/render.js** desenha as faíscas sobre as manoplas e a nuvem sobre o alvo.
 
 Com Node.js 20 ou superior, rode os testes e gere uma cópia portátil na raiz do projeto.
 

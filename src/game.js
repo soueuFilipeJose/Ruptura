@@ -1,5 +1,5 @@
 'use strict';
-(function({Duel,view,audio,TICKS,Motion,cast,guide,arrows,mark}){
+(function({Duel,view,menu,audio,TICKS,Motion,cast,guide,arrows,mark}){
   const $=id=>document.getElementById(id);
   const game=$('game'), pad=$('pad');
   const findButton=name=>document.querySelector('[data-action="'+name+'"]');
@@ -8,7 +8,7 @@
     ['KeyA','KeyD','KeyW','KeyS','KeyJ','KeyK','KeyL'],
     ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Digit1','Digit2','Digit3']
   ];
-  let screen='home', previous='home', first=2, rival=0, slot=0, bookId=2, facing=1, fullArc=false, cpu=true, difficulty=1, duel=null;
+  let screen='home', previous='home', first=2, rival=0, slot=0, bookId=2, facing=1, fullArc=false, cpu=true, training=false, difficulty=1, duel=null;
   const held=new Set(), pointers=new Map(), paths=[new Motion(),new Motion()];
   const stick=$('stick'), thumb=$('thumb');
   let padFinger=null, stickX=0, stickY=0;
@@ -28,25 +28,34 @@
     game.dataset.screen=target;
     document.querySelectorAll('#menus>section').forEach(el=>el.hidden=el.id!==target);
     findButton('pause').hidden=target!=='fight';
+    findButton('reset').hidden=target!=='fight'||!training;
+    $('again').textContent=training?'Reiniciar treino':'Reiniciar duelo';
+    $('changeFighter').hidden=!training;
     updatePad();
-    $('status').textContent=({home:'Menu principal',select:'Escolha seu lutador',fight:'Duelo no Altar do Poente',paused:'Jogo pausado',guide:'Como jogar',book:'Golpes e combos',result:$('victory').textContent})[screen];
+    $('status').textContent=({home:'Menu principal',arcade:'Arcade. Treino com CPU parada',select:'Escolha seu lutador',fight:training?'Treino com CPU parada':'Duelo no Altar do Poente',paused:'Jogo pausado',guide:'Como jogar',book:'Golpes e combos',result:$('victory').textContent})[screen];
+    if (target==='select'||target==='arcade') select();
   }
   function select(){
     const second=cpu?'CPU':'J2';
-    cast.forEach(({key},i)=>{
+    const level=training?'CPU parada':['Fácil','Normal','Difícil'][difficulty];
+    menu.draw({screen,first,rival,slot,cpu,training,level,second,order},findButton);
+    if (screen==='arcade') return;
+    cast.forEach(({key,name},i)=>{
       const el=findButton(key);
       el.setAttribute('aria-pressed',String((slot?rival:first)===i));
-      el.dataset.slot=i===first?'one':i===rival?'two':'none';
-      el.querySelector('.badge').textContent=i===first?'J1':i===rival?second:'';
+      el.setAttribute('aria-label',name+(i===first?' · J1':i===rival?' · '+second:''));
     });
-    findButton('pick1').textContent='J1 · '+cast[first].name;
-    findButton('pick2').textContent=second+' · '+cast[rival].name;
+    findButton('pick1').setAttribute('aria-label','Escolher J1 · '+cast[first].name);
+    findButton('pick2').setAttribute('aria-label','Escolher '+second+' · '+cast[rival].name);
     findButton('pick1').setAttribute('aria-pressed',String(!slot));
     findButton('pick2').setAttribute('aria-pressed',String(!!slot));
-    $('difficulty').hidden=!cpu;
-    $('level').textContent=['Fácil','Normal','Difícil'][difficulty];
-    $('pickTitle').textContent=slot?(cpu?'Escolha seu rival':'Escolha o lutador do J2'):'Escolha o lutador do J1';
+    findButton('prev').hidden=findButton('next').hidden=!cpu||training;
+    findButton('fight').setAttribute('aria-label',training?'Treinar':'Lutar');
+    $('status').textContent='J1 · '+cast[first].name+'. '+second+' · '+cast[rival].name+'. '+(cpu?level+'. ':'')+'Escolha para '+(slot?second:'J1');
   }
+  window.addEventListener('resize',()=>{
+    if(screen==='select'||screen==='arcade') select();
+  });
   function pick(id){
     if (id===(slot?first:rival)) [first,rival]=[rival,first];
     else if (slot) rival=id;
@@ -74,10 +83,14 @@
     audio.unlock();
     if (action!=='sound'&&action!=='fight') audio.play({type:'select'});
     switch(action) {
-      case 'home': duel=null;show('home');break;
-      case 'solo':case 'local':case 'choose':
-        if(action!=='choose') cpu=action==='solo';
-        duel=null; slot=0; select();show('select');break;
+      case 'leave':duel=null;show(training?'arcade':'home');break;
+      case 'home':case 'arcade':duel=null;training=false;show(action);break;
+      case 'solo':case 'local':case 'choose':case 'train':
+        if(action!=='choose') {
+          cpu=action!=='local';
+          training=action==='train';
+        }
+        duel=null;slot=0;show('select');break;
       case 'pick1':case 'pick2':slot=Number(action==='pick2');select();break;
       case 'swap':[first,rival]=[rival,first];select();break;
       case 'rael':case 'maira':case 'blue':pick(cast.findIndex(f=>f.key===action));break;
@@ -90,10 +103,15 @@
       case 'length':fullArc=!fullArc;book();break;
       case 'flip':facing*=-1;book();break;
       case 'list0':case 'list1':case 'list2':bookId=Number(action.at(-1));book();break;
-      case 'prev':case 'next':difficulty=(difficulty+(action==='next'?1:2))%3;select();break;
+      case 'prev':case 'next':if(training||!cpu)break;difficulty=(difficulty+(action==='next'?1:2))%3;select();break;
       case 'guide':previous=screen;show('guide');break;
       case 'return':show(previous);break;
-      case 'fight':duel=new Duel(first,cpu,difficulty,Math.random,rival);show('fight');break;
+      case 'reset':case 'fight':
+        if(action==='reset' && (!training||screen!=='fight')) break;
+        duel=new Duel(first,cpu,difficulty,Math.random,rival,training);
+        view.fx({type:'round'});
+        accumulator=0;
+        show('fight');break;
       case 'pause':if(screen==='fight') show('paused');break;
       case 'resume':if(screen==='paused'){last=performance.now();show('fight');}break;
       case 'sound':{
@@ -151,10 +169,11 @@
     if(!ready||e.metaKey||e.altKey||e.ctrlKey)return;
     if(code==='Escape'||code==='KeyP'){
       e.preventDefault();if(e.repeat)return;
-      const name={guide:'return',book:'return',paused:'resume',select:'home',fight:'pause',result:'home'}[screen];
+      const name={guide:'return',book:'return',paused:'resume',select:'leave',arcade:'home',fight:'pause',result:'home'}[screen];
       if(name) act(name);return;
     }
     if(screen==='fight'){
+      if(training&&code==='KeyR'){e.preventDefault();if(!e.repeat)act('reset');return;}
       if(keys.some(k=>k.includes(code))) {e.preventDefault(); if(!e.repeat)keyChange(code,true);}
       return;
     }
@@ -169,12 +188,12 @@
       }
     }else if(['ArrowDown','ArrowUp'].includes(code)){
       e.preventDefault();
-      const opts=Array.from($(screen).querySelectorAll('button'));
+      const opts=Array.from($(screen).querySelectorAll('button:not([hidden])'));
       const n=opts.indexOf(document.activeElement);
       opts[(n<0?0:(n+(code==='ArrowUp'?-1:1)+opts.length)%opts.length)]?.focus();
     }else if(['Enter','Space'].includes(code)&&!document.activeElement.matches('button')){
       e.preventDefault();
-      act(({home:'solo',select:'fight',paused:'resume',guide:'return',book:'return',result:'fight'})[screen]);
+      act(({home:'solo',arcade:'train',select:'fight',paused:'resume',guide:'return',book:'return',result:'fight'})[screen]);
     }
   });
   document.addEventListener('keyup',e=>keyChange(normalize(e.code),false));
@@ -234,7 +253,7 @@
         accumulator-=1000/TICKS;
       }
     } else accumulator=0;
-    if(screen!=='paused'&&screen!=='guide'&&screen!=='book') view.draw(duel,delta*TICKS/1000);
+    if(screen==='home'||screen==='fight'||screen==='result') view.draw(duel,delta*TICKS/1000);
     requestAnimationFrame(loop);
   }
   view.load().then(()=>{
