@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11131a">
+  <title>Ruptura • Duelo elemental</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></symbol>
+    <symbol id="fire" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M15 1c6 4 11 9 8 16 2-1 4-4 4-6 6 10-1 19-9 20 5-4 4-9 0-13 0 4-6 5-5 12C3 28 0 17 9 10c-1 5 1 7 2 7-1-7 7-9 4-16Z"/></symbol>
+    <symbol id="water" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M2 20C5 5 20 1 28 10c-6-2-10 2-9 6 1 5 7 4 7-1 5 2 4 12-5 14C12 32 5 27 2 23c5 3 11 1 14-2-5 2-7-6-1-9C7 12 8 21 2 20Zm28-13q-8-7-16-4c5-5 14-3 16 4Z"/></symbol>
+  </svg>
+  <main id="game" data-screen="home">
+    <canvas id="stage" width="1280" height="720" aria-label="Altar do Poente"></canvas>
+    <div class="portraits" aria-hidden="true"><img id="portrait" src="art/duelo.webp" alt=""></div>
+    <canvas id="wind" width="1280" height="720" aria-hidden="true"></canvas>
+    <div id="menus">
+      <section id="home" aria-label="Menu principal">
+        <h1><img id="logo" src="art/ruptura.webp" alt="Ruptura"></h1>
+        <nav class="stack">
+          <button class="brush primary" data-action="solo">Contra a CPU</button>
+          <button class="brush" data-action="local">Dois jogadores</button>
+          <button class="brush" data-action="guide">Como jogar</button>
+        </nav>
+      </section>
+      <section id="select" hidden aria-label="Seleção de lutador">
+        <button class="small back" data-action="home" aria-label="Voltar"><svg><use href="#back"/></svg></button>
+        <h2 id="pickTitle">Escolha seu lutador</h2>
+        <button class="fighter fire" data-action="rael" aria-pressed="true">
+          <span class="fighter-info"><b class="badge">J1</b><strong><svg><use href="#fire"/></svg>Rael</strong>
+          <span>Punho de brasa</span><small>Avança em chamas e rompe a distância.</small></span>
+        </button>
+        <button class="fighter water" data-action="maira" aria-pressed="false">
+          <span class="fighter-info"><b class="badge">CPU</b><strong>Maíra<svg><use href="#water"/></svg></strong>
+          <span>Maré crescente</span><small>Lança uma onda que cruza a arena.</small></span>
+        </button>
+        <div class="choice">
+          <div id="difficulty">
+            <span>Dificuldade</span>
+            <div><button data-action="prev" aria-label="Diminuir dificuldade">‹</button><b id="level">Normal</b><button data-action="next" aria-label="Aumentar dificuldade">›</button></div>
+          </div>
+          <div id="swap" hidden><button class="brush" data-action="swap">Trocar lados</button></div>
+          <button class="brush primary" data-action="fight">Lutar</button>
+        </div>
+      </section>
+      <section id="guide" class="cover" hidden>
+        <div class="paper">
+          <h2>Como jogar</h2>
+          <table>
+            <thead><tr><th>Ação</th><th>Jogador 1</th><th>Jogador 2</th></tr></thead>
+            <tbody>
+              <tr><td>Mover</td><td>A &nbsp; D</td><td>← &nbsp; →</td></tr>
+              <tr><td>Pular</td><td>W</td><td>↑</td></tr>
+              <tr><td>Defender</td><td>S</td><td>↓</td></tr>
+              <tr><td>Soco</td><td>J</td><td>1</td></tr>
+              <tr><td>Chute</td><td>K</td><td>2</td></tr>
+              <tr><td>Especial</td><td>L</td><td>3</td></tr>
+            </tbody>
+          </table>
+          <p>Vença dois rounds. Cada especial usa metade da barra de energia. A energia se recupera com o tempo e ao trocar golpes.</p>
+          <p>Combine <em>soco, soco e chute</em> a cada impacto. Toque duas vezes numa direção para arrancar. Defenda no último instante para aparar.</p>
+          <p class="note">Esc pausa o duelo. No celular, use os botões na tela contra a CPU. Para dois jogadores, conecte um teclado.</p>
+          <button class="brush primary" data-action="return">Voltar</button>
+        </div>
+      </section>
+      <section id="paused" class="cover" hidden>
+        <h2>Pausa</h2>
+        <nav class="stack">
+          <button class="brush primary" data-action="resume">Continuar</button>
+          <button class="brush" data-action="guide">Como jogar</button>
+          <button class="brush" data-action="fight">Reiniciar duelo</button>
+          <button class="brush" data-action="home">Menu principal</button>
+        </nav>
+      </section>
+      <section id="result" class="cover" hidden>
+        <h2 id="victory"></h2><p id="score"></p>
+        <nav class="stack">
+          <button class="brush primary" data-action="fight">Revanche</button>
+          <button class="brush" data-action="choose">Escolher lutador</button>
+          <button class="brush" data-action="home">Menu principal</button>
+        </nav>
+      </section>
+    </div>
+    <div id="tools">
+      <button class="small" data-action="sound" aria-label="Desativar som"><svg><use href="#volume"/></svg></button>
+      <button class="small" data-action="full" aria-label="Tela cheia"><svg><use href="#expand"/></svg></button>
+      <button class="small" data-action="pause" aria-label="Pausar" hidden><svg><use href="#pause"/></svg></button>
+    </div>
+    <div id="pad" hidden>
+      <div class="directions">
+        <button data-key="KeyA" aria-label="Esquerda">◀</button>
+        <button data-key="KeyD" aria-label="Direita">▶</button>
+        <button data-key="KeyW" aria-label="Pular">▲</button>
+        <button data-key="KeyS" aria-label="Defender">Defesa</button>
+      </div>
+      <div class="actions">
+        <button data-key="KeyJ">Soco</button><button data-key="KeyK">Chute</button><button data-key="KeyL">Especial</button>
+      </div>
+    </div>
+    <div id="loading">Preparando a arena…</div>
+    <div class="sr" aria-live="polite" id="status"></div>
+  </main>
+  <script src="src/duel.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/sound.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
