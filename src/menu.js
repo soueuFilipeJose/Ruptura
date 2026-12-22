@@ -2,10 +2,10 @@
 (function(api) {
   'use strict';
   const {cast,view}=api;
-  const {portrait,blue,arena,faces}=view.art;
+  const {portraits,arena,faces}=view.art;
   const canvas=document.getElementById('matchup'), ctx=canvas.getContext('2d');
   const ink='#0c1020', paper='#fff2cf', gold='#ffd081';
-  const colors=['#ff683a','#43eddc','#6fa6ff'];
+  const colors=['#ff683a','#43eddc','#6fa6ff','#ffbf32'];
   const sides=['#ff673f','#56dbff'];
   let w,h,tall,button;
 
@@ -56,8 +56,8 @@
   }
   function hero(id,right,eyeX,eyeY,zoom) {
     // Pontos de referência nos olhos. Os dois lados olham para o centro.
-    const [x,y,sx,sw,scale]=[[454,259,0,753,1],[1150,309,768,768,1],[454,279,0,1086,1]][id];
-    const img=id===2?blue:portrait;
+    const [x,y,sx,sw,scale]=[[454,259,0,753,1],[1150,309,768,768,1],[454,279,0,1086,1],[451,284,0,1086,.98]][id];
+    const img=portraits[id];
     ctx.save();ctx.translate(eyeX,eyeY);
     ctx.scale((right===(id===1)?1:-1)*zoom*scale,zoom*scale);
     const height=img.naturalHeight||img.height;
@@ -81,7 +81,7 @@
     ctx.save();
     ctx.beginPath();ctx.rect(right?mid:0,0,mid,end);ctx.clip();
     const x=tall?171:241;
-    hero(id,right,right?w-x:x,tall?h*.23:244,tall?Math.min(.91,h/1410):1.18);
+    hero(id,right,right?w-x:x,tall?h*.23:244,tall?Math.min(.91,h/(h<1100?1620:1410)):1.18);
     if(right){ctx.translate(w,0);ctx.scale(-1,1);}
     box(0,0,mid,end,gradient(0,0,mid,0,[[0,'#0c102000'],[tall ? .77 : .54,'#0c102000'],[1,ink]]));
     box(0,0,mid,end,gradient(0,0,0,end,[[0,'#0c1020a8'],[.22,'#0c102000'],[.6,'#0c102000'],[.94,'#0c1020f2'],[1,ink]]));
@@ -118,7 +118,7 @@
     ctx.shadowBlur=0;
     box(-r,-r,size,size,ink);
     box(-r+3,-r+3,size-6,size-6,gradient(-r,-r,r,r,[[0,ink],[1,colors[id]]]));
-    ctx.drawImage(id===2?blue:portrait,...faces[id],-r+3,-r+3,size-6,size-6);
+    ctx.drawImage(portraits[id],...faces[id],-r+3,-r+3,size-6,size-6);
     if(index<0)box(-r,-r,size,size,'#07082335');
     if(active){
       ctx.lineWidth=3;ctx.strokeStyle='#fff7de';ctx.strokeRect(-r+1,-r+1,size-2,size-2);
@@ -168,8 +168,9 @@
     type(mode,x,tall?47:108,tall?32:25,gold,5);
     versus(x,tall?h*.264:187,tall?74:100);
     tabs(state,tall?h*.557:275,tall?178:126,tall?Math.min(75,h*.066):47);
-    const size=tall?Math.min(176,h*.158):126;
-    order.forEach((id,i)=>tile(id,x+(i-1)*(size+(tall?26:21)),tall?h*.694:393,size,state));
+    const gap=tall?19:18;
+    const size=Math.min(tall?h*.158:126,((tall?674:508)-gap*(order.length-1))/order.length);
+    order.forEach((id,i)=>tile(id,x+(i-(order.length-1)/2)*(size+gap),tall?h*.694:393,size,state));
     if(cpu) {
       const y=tall?h*.836:531, font=tall?Math.min(43,h*.037):32;
       type('Dificuldade',x,y-font*1.04,font*.68,gold);

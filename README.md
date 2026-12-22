@@ -2,7 +2,7 @@
 
 # Ruptura
 
-Jogo de luta 2D em português. No Altar do Poente, três lutadores disputam duelos de até 60 segundos por round. Vence quem conquistar dois rounds. Empates não dão ponto.
+Jogo de luta 2D em português. No Altar do Poente, quatro lutadores disputam duelos de até 60 segundos por round. Vence quem conquistar dois rounds. Empates não dão ponto.
 
 Abra **index.html** com as pastas **art** e **src** ao lado. O jogo funciona offline. Na seleção, toque em **J1**, **J2** ou **CPU** e escolha um rosto no centro. As ilustrações laterais mostram a dupla escolhida. As setas laterais escolhem o personagem. As verticais mudam o jogador em edição. O botão ⇄ troca os lados.
 
@@ -16,11 +16,19 @@ Pressione **R** ou toque no botão de reinício para limpar a arena e voltar às
 
 ## Lutadores
 
+- **Ícaro** é um boxeador rápido. Entre com o Direto Voador, ataque o corpo com o Pêndulo ou use a Esquiva de Ombro para responder a um ataque alto. Seu especial **Vendaval** combina cinco socos e termina em um gancho.
 - **Blue** invoca chuva, controla água e descarrega raios. Gota Cortante, Nuvem de Chuva, Fonte Pluvial e Rasteira de Maré molham o adversário por 4 s. A próxima descarga soma 5 de dano e remove o efeito. O especial **Juízo da Tempestade** marca o chão antes de atingir a área. Saia do círculo para escapar.
 - **Rael** ganha terreno com fogo. **Punho de Brasa** percorre parte da arena em velocidade. Use Erupção para pressionar quem espera à distância.
 - **Maíra** luta a distância com **Maré Crescente**. Redemoinho puxa o rival para perto, permitindo emendar um golpe curto.
 
-O retrato de seleção da Blue está disponível em [PNG com fundo transparente](art/selecao/Blue.png) e no [WebP usado pelo jogo](art/blue.webp).
+Retratos de seleção com fundo transparente — [Ícaro](art/icaro.webp), [Blue em PNG](art/selecao/Blue.png) e [Blue em WebP](art/blue.webp).
+
+### Como jogar com Ícaro
+
+Ícaro anda mais rápido nos dois sentidos e precisa de menos tempo entre arrancadas. Todos os seus golpes são de curta ou média distância. O botão de chute vira **Crochê**, inclusive na tela de toque.
+
+- **Esquiva de Ombro** — faça ↓ ↙ ← + J logo antes de receber um ataque alto ou projétil. Se desviar, o direto de resposta passa de 10 para 15 de dano. Rasteiras, chuva e ataques de área ainda o atingem.
+- **Vendaval** — pressione L com pelo menos 50 de energia. Se os cinco socos acertarem, causam 22 de dano. Quem mantém a guarda sofre 4 no último golpe. Um aparo no primeiro contato interrompe a série.
 
 ## Controles
 
@@ -30,7 +38,7 @@ O retrato de seleção da Blue está disponível em [PNG com fundo transparente]
 | Pular | W | ↑ |
 | Defender | S | ↓ |
 | Soco | J | 1 |
-| Chute | K | 2 |
+| Chute ou crochê de Ícaro | K | 2 |
 | Especial | L | 3 |
 
 Os números funcionam na fileira superior e no teclado numérico. Use **Esc** ou **P** para pausar. A lista de golpes fica na seleção, na pausa e em **Como jogar**. No celular, deslize o direcional de oito posições e ataque com o outro polegar. O modo local para dois jogadores usa um teclado compartilhado.
@@ -39,9 +47,9 @@ Toque duas vezes na mesma direção para arrancar. Defenda no instante do contat
 
 ## Meias-luas
 
-Complete o arco e toque em soco ou chute. As técnicas de meia-lua não gastam energia. A tabela mostra o personagem olhando para a direita. Inverta esquerda e direita após cruzar o rival. No jogo, use os botões de direção e de tamanho do arco para consultar as duas formas.
+Complete o arco e toque em soco ou chute (crochê para Ícaro). As técnicas de meia-lua não gastam energia. A tabela mostra o personagem olhando para a direita. Inverta esquerda e direita após cruzar o rival. No jogo, use os botões de direção e de tamanho do arco para consultar as duas formas.
 
-| Final | Arco curto | Arco completo | Soco | Chute |
+| Final | Arco curto | Arco completo | Soco elemental | Chute elemental |
 |---|---|---|---|---|
 | Frente | ↓ ↘ → | ← ↙ ↓ ↘ → | Projétil | Avanço |
 | Trás | ↓ ↙ ← | → ↘ ↓ ↙ ← | Marca o alvo no chão | Recua e contra-ataca |
@@ -50,22 +58,23 @@ Complete o arco e toque em soco ou chute. As técnicas de meia-lua não gastam e
 
 Para fazer **↓ ↘ → + soco** no J1, segure S, pressione D com S ainda apertado, solte S e pressione J. O jogo mostra a sequência de direções no topo da tela e o nome do golpe reconhecido.
 
-| Comando | Rael | Maíra | Blue |
-|---|---|---|---|
-| Frente + soco | Centelha | Flecha de Água | Gota Cortante |
-| Frente + chute | Passo de Brasa | Surfe de Combate | Passo de Raio |
-| Trás + soco | Erupção | Redemoinho | Nuvem de Chuva |
-| Trás + chute | Isca de Fogo | Ressaca | Arco Voltaico |
-| Cima + soco | Punho Solar | Nascente | Trovão Ascendente |
-| Cima + chute | Asa de Fênix | Lua de Espuma | Chute de Tormenta |
-| Baixo + soco | Fenda Ardente | Gêiser | Fonte Pluvial |
-| Baixo + chute | Rasteira de Cinzas | Correnteza | Rasteira de Maré |
+| Comando J1 | Rael | Maíra | Blue | Ícaro |
+|---|---|---|---|---|
+| Frente + J | Centelha | Flecha de Água | Gota Cortante | Jab de Encontro |
+| Frente + K | Passo de Brasa | Surfe de Combate | Passo de Raio | Direto Voador |
+| Trás + J | Erupção | Redemoinho | Nuvem de Chuva | Esquiva de Ombro |
+| Trás + K | Isca de Fogo | Ressaca | Arco Voltaico | Passo de Volta |
+| Cima + J | Punho Solar | Nascente | Trovão Ascendente | Gancho Curto |
+| Cima + K | Asa de Fênix | Lua de Espuma | Chute de Tormenta | Gancho Alado |
+| Baixo + J | Fenda Ardente | Gêiser | Fonte Pluvial | Golpe no Fígado |
+| Baixo + K | Rasteira de Cinzas | Correnteza | Rasteira de Maré | Pêndulo |
 
 ## Combos para treinar
 
 Comece perto do rival. Pressione o próximo comando assim que o golpe anterior acertar. Um ataque no vazio precisa terminar antes do próximo.
 
-- **Quatro acertos** — J, J, → ↗ ↑ + J, → ↗ ↑ + K. O gancho lança o oponente e o chute o alcança no ar.
+- **Oito acertos de Ícaro** — J, J, K, L. Encaixe jab, direto, crochê e Vendaval para causar 44 de dano. No J2, use 1, 1, 2, 3.
+- **Quatro acertos** — J, J, → ↗ ↑ + J, → ↗ ↑ + K. O gancho lança o oponente e o último golpe o alcança no ar.
 - **Rasteira e coluna** — → ↘ ↓ + K, → ↘ ↓ + J.
 - **Avanço e retorno** — ↓ ↘ → + K, ↓ ↙ ← + K.
 - **Preparação da Blue** — ↓ ↙ ← + J para chamar a chuva. Enquanto o indicador de alvo molhado estiver ativo, use ↓ ↘ → + K ou L. O adversário ainda pode se defender.
@@ -77,6 +86,8 @@ A simulação de combate em JavaScript roda a 60 Hz. O jogo usa Canvas 2D e Web 
 **src/menu.js** desenha a seleção e o Arcade. Rael e Maíra usam 36 desenhos cada. **src/blue.js** organiza as 96 poses de Blue em sete folhas e define quando exibir cada desenho. A respiração usa quatro poses, o avanço e o recuo usam oito cada e o salto usa nove. As transições dos golpes respeitam os tempos de acerto e de cancelamento do combate.
 
 A escala da invocação usa a distância dos pés ao topo do cabelo. **src/render.js** desenha as faíscas sobre as manoplas e a nuvem sobre o alvo, separadamente do corpo da lutadora.
+
+**src/icaro.js** organiza as 64 poses do boxeador em quatro folhas. Os recortes indicam a posição e o ângulo da luva para alinhar as fitas de vento a cada soco. Os cinco impactos do Vendaval têm tempos e alturas próprios em **src/roster.js**.
 
 Com Node.js 20 ou superior, rode os testes e gere uma cópia portátil na raiz do projeto.
 

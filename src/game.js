@@ -12,7 +12,7 @@
   const held=new Set(), pointers=new Map(), paths=[new Motion(),new Motion()];
   const stick=$('stick'), thumb=$('thumb');
   let padFinger=null, stickX=0, stickY=0;
-  const order=[0,2,1];
+  const order=[0,2,1,3];
   const presses=[{},{}];
   let ready=false, accumulator=0, last=0;
   function clear() {
@@ -30,6 +30,7 @@
     findButton('pause').hidden=target!=='fight';
     findButton('reset').hidden=target!=='fight'||!training;
     $('again').textContent=training?'Reiniciar treino':'Reiniciar duelo';
+    if(target==='fight') $('heavyPad').textContent=cast[first].heavy || 'Chute';
     $('changeFighter').hidden=!training;
     updatePad();
     $('status').textContent=({home:'Menu principal',arcade:'Arcade. Treino com CPU parada',select:'Escolha seu lutador',fight:training?'Treino com CPU parada':'Duelo no Altar do Poente',paused:'Jogo pausado',guide:'Como jogar',book:'Golpes e combos',result:$('victory').textContent})[screen];
@@ -64,6 +65,7 @@
   }
   function book(){
     const entry=cast[bookId];
+    $('heavyName').textContent=entry.heavy || 'Chute';
     cast.forEach((person,id)=>findButton('list'+id).setAttribute('aria-pressed',String(id===bookId)));
     $('mirror').textContent='Olhando à '+(facing===1?'direita':'esquerda')+' ⇄';
     findButton('length').textContent=fullArc?'Arco completo · 180°':'Arco curto · 90°';
@@ -76,7 +78,10 @@
       return '<tr><td>'+title+'<strong>'+arrows(fullArc?full:arc,facing)+'</strong></td>'+cell('P')+cell('K')+'</tr>';
     }).join('');
     $('unique').innerHTML='<em>'+entry.title+' · L / 3</em> &nbsp;'+entry.skill+(bookId===0?' '+entry.trap:'');
-    $('chain').innerHTML='<em>Combos</em> &nbsp; Soco, soco, '+arrows(fullArc?'23698':'698',facing)+' + soco, '+arrows(fullArc?'23698':'698',facing)+' + chute. &nbsp; <br>'+arrows(fullArc?'89632':'632',facing)+' + chute, '+arrows(fullArc?'89632':'632',facing)+' + soco. Encadeie os golpes ao acertar.';
+    const up=arrows(fullArc?'23698':'698',facing), down=arrows(fullArc?'89632':'632',facing);
+    const heavy=(entry.heavy || 'Chute').toLowerCase();
+    const second=entry.key==='icaro'?'Soco, soco, crochê, especial.':down+' + chute, '+down+' + soco.';
+    $('chain').innerHTML='<em>Combos</em> &nbsp; Soco, soco, '+up+' + soco, '+up+' + '+heavy+'.<br>'+second+' Encadeie os golpes ao acertar.';
   }
   function act(action) {
     if(!ready) return;
@@ -93,7 +98,7 @@
         duel=null;slot=0;show('select');break;
       case 'pick1':case 'pick2':slot=Number(action==='pick2');select();break;
       case 'swap':[first,rival]=[rival,first];select();break;
-      case 'rael':case 'maira':case 'blue':pick(cast.findIndex(f=>f.key===action));break;
+      case 'rael':case 'maira':case 'blue':case 'icaro':pick(cast.findIndex(f=>f.key===action));break;
       case 'moves':case 'techs':
         if(screen!=='guide')previous=screen;
         bookId=screen==='select' && slot?rival:first;
@@ -102,7 +107,7 @@
       case 'basics':show('guide');break;
       case 'length':fullArc=!fullArc;book();break;
       case 'flip':facing*=-1;book();break;
-      case 'list0':case 'list1':case 'list2':bookId=Number(action.at(-1));book();break;
+      case 'list0':case 'list1':case 'list2':case 'list3':bookId=Number(action.at(-1));book();break;
       case 'prev':case 'next':if(training||!cpu)break;difficulty=(difficulty+(action==='next'?1:2))%3;select();break;
       case 'guide':previous=screen;show('guide');break;
       case 'return':show(previous);break;
@@ -184,7 +189,7 @@
       if(['ArrowUp','ArrowDown','KeyW','KeyS'].includes(code)) act(slot?'pick1':'pick2');
       else {
         const offset=code==='KeyA'||code==='ArrowLeft'?-1:1;
-        act(cast[order[(order.indexOf(slot?rival:first)+offset+3)%3]].key);
+        act(cast[order[(order.indexOf(slot?rival:first)+offset+order.length)%order.length]].key);
       }
     }else if(['ArrowDown','ArrowUp'].includes(code)){
       e.preventDefault();

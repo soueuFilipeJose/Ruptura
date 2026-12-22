@@ -48,9 +48,9 @@ test('movimentos incompletos ou antigos não acionam técnica e dois toques aind
   const path=arc('236');path.reset();assert.equal(path.press('light',1,160),'light');
 });
 
-test('as 24 técnicas atingem um alvo e os seis confrontos funcionam nos dois lados',()=>{
+test('as 32 técnicas atingem um alvo nos dois lados',()=>{
   for(const [id,fighter] of cast.entries())for(const side of [0,1]){
-    const rival=(id+1)%3;
+    const rival=(id+1)%cast.length;
     assert.equal(new Set(Object.values(fighter.moves).map(m=>m.title)).size,8);
     for(const attack of Object.keys(techniques)) {
       const d=side?setup(rival,id):setup(id,rival);
@@ -65,10 +65,10 @@ test('as 24 técnicas atingem um alvo e os seis confrontos funcionam nos dois la
     }
   }
 });
-test('os três lutadores conectam quatro ataques com gancho e chute aéreo, e duas outras sequências',()=>{
-  for(const id of [0,1,2]){
+test('os quatro lutadores conectam a sequência aérea e duas outras combinações',()=>{
+  for(const id of cast.keys()){
     for(const order of [['light','light','upP','upK'],['downK','downP'],['forwardK','backK']]){
-      const d=setup(id,(id+1)%3);
+      const d=setup(id,(id+1)%cast.length);
       let attack=order[0],count=0;
       for(let i=0;i<142;i++){
         d.step({attack});attack='';

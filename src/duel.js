@@ -13,12 +13,12 @@
     storm: { start: 12, end: 24, total: 45, damage: 19, stun: 27, push: 10, dash: 0, height: 151, field: true, electric:true, cost:50 },
     wave:  { shot:true, height:125, speed:12, cost:50, start: 17, end: 23, total: 44, damage: 17, stun: 24, push: 13, dash: 0 }
   };
-  const moveFor = (id,key) => cast[id].moves[key] || MOVES[key];
+  const moveFor = (id,key) => cast[id].moves[key] || cast[id].basics?.[key] || MOVES[key];
   const empty = () => ({ dir: 0, guard: false, jump: false, attack: '', dash: 0 });
   function actor(i, id) {
     return {
       i, id, x: i ? 914 : 366, y: 0, vx: 0, vy: 0, face: i ? -1 : 1,
-      health: 100, energy: 50, move: '', frame: 0, landed: false, walk: 0,
+      health: 100, energy: 50, move: '', frame: 0, landed: false, counter: false, missed: false, walk: 0,
       stun: 0, guard: false, block: 0, parry: 0, parryLock: 0, wasGuard: false,
       dash: 0, dashDir: 0, dashLock: 0, queue: '', ttl: 0, combo: 0, comboDamage: 0, lastHit: -100,
       flash: 0, dry: 0, landing: 0, wet: 0, banner: 0, title: "", attackId: 0, trace: "", traceTime: 0
@@ -72,18 +72,29 @@
       if (b.wait-- > 0) return {dir: b.input.dir, guard: b.input.guard};
       const d = Math.abs(enemy.x - me.x), toward = Math.sign(enemy.x - me.x);
       const next = empty(), roll = rng();
+      const boxer = cast[me.id].key==='icaro';
       const danger = this.fields.some(z=>z.owner!==me.i && Math.abs(z.x-me.x)<z.radius && z.age<z.delay)
         || (enemy.move && d < 236) || this.shots.some(s => s.owner !== me.i && Math.abs(s.x - me.x) < 330);
       b.wait = [20, 11, 6][level] + Math.floor(rng() * [18, 12, 8][level]);
       if (level && me.landed && rng()<level*.35 && ['jab','cross','upP','downK'].includes(me.move)) {
         next.attack=({jab:'light',cross:'upP',upP:'upK',downK:'downP'})[me.move];
+      } else if (boxer && level && !me.move && roll<level*.17 && d<183 &&
+                 enemy.move && moveFor(enemy.id,enemy.move).height>=110 && !moveFor(enemy.id,enemy.move).field) {
+        next.attack = 'backP';
       } else if (danger && roll < [0.19, 0.45, 0.72][level]) {
         next.guard = true;
         b.wait = 12 + Math.floor(rng()*13);
       } else if (rng() < [0.23, 0.10, 0.03][level]) {
         next.dir = d < 250 ? -toward : 0;
+      } else if (boxer && d>330) {
+        next.dir=toward;
+        if (!me.dashLock && roll<.55) next.dash=toward;
+        else if (this.shots.length && roll>.7) next.jump=true;
       } else if (me.energy >= 50 && d > 155 && (me.id || d < 440) && rng() < 0.38) {
         next.attack = 'special';
+      } else if (boxer && d>202) {
+        if (roll<.54) next.attack=d>260?'forwardK':'forwardP';
+        else next.dir=toward;
       } else if (rng() < [.09,.21,.36][level]) {
         const options = enemy.y>55 && d<220 ? ['upP','upK'] : d>310 ? ['forwardP','backP']
           : enemy.wet ? ['upP','forwardK','backK'] : ['downK','downP','forwardK','upP','backK'];
@@ -106,6 +117,8 @@
       p.move = move;
       p.frame = 0;
       p.landed = false;
+      p.counter = false;
+      p.missed = false;
       p.queue = '';
       p.guard = false;
       p.walk = 0;
@@ -154,6 +167,8 @@
 
     update(p, other, input) {
       const ground = p.y === 0;
+      const profile = cast[p.id];
+      const heavy = profile.basics?.hook ? 'hook' : 'kick';
       const dir = input.dir || 0;
       for (const key of ['stun','parry','parryLock','dashLock','flash','block','landing','dry','wet','banner','traceTime']) {
         if (p[key]) p[key]--;
@@ -178,26 +193,26 @@
           this.emit('jump', {x:p.x});
         } else if (ground && input.dash && !p.dashLock) {
           p.dash = 10;
-          p.dashLock = 37;
+          p.dashLock = profile.dashLock ?? 37;
           p.dashDir = input.dash;
           this.emit('dash', {x:p.x});
         } else if (p.queue) {
           if (!ground) this.attack(p,'air');
           else if (p.queue === 'special') this.command(p);
-          else this.attack(p, p.queue === 'light' ? 'jab' : 'kick');
+          else this.attack(p, p.queue === 'light' ? 'jab' : heavy);
         }
       } else if (free && p.queue && p.landed && p.frame > moveFor(p.id,p.move).end) {
         // Cancela a recuperação depois de um acerto, sem permitir ciclos infinitos.
-        const basic = ['jab','cross','kick'].includes(p.move);
+        const basic = ['jab','cross',heavy].includes(p.move);
         const chain = {upP:'upK',downK:'downP',forwardK:'backK'};
         if ((basic && techniques[p.queue]) || chain[p.move]===p.queue) this.command(p);
         else if (p.queue==='special' && ground && !moveFor(p.id,p.move).cost) this.command(p);
         else if (p.move === 'jab' && p.queue === 'light') this.attack(p,'cross');
-        else if (['jab','cross'].includes(p.move) && p.queue === 'heavy') this.attack(p,'kick');
+        else if (['jab','cross'].includes(p.move) && p.queue === 'heavy') this.attack(p,heavy);
       }
       p.wasGuard = Boolean(input.guard);
       if ((!p.move && free && !p.guard && ground && !p.vy) && dir) {
-        const speed = dir === p.face ? 5.9 : 4.4;
+        const speed = (profile.speed ?? [5.9,4.4])[Number(dir!==p.face)];
         p.x += dir * speed;
         p.backward = dir !== p.face;
         p.walk++;
@@ -208,7 +223,14 @@
       }
       if (p.move) {
         const m = moveFor(p.id,p.move);
-        if (p.frame < m.start) p.x += p.face * m.dash / m.start;
+        if (p.frame < m.start) {
+          const room=m.spacing ? Math.max(0,(other.x-p.x)*p.face-m.spacing) : Infinity;
+          p.x += p.face * Math.min(m.dash / m.start,room);
+        }
+        // Passos curtos entre os socos acompanham o recuo, sem perseguir quem escapou.
+        if (m.hits && p.landed && p.frame>m.start && p.frame<=m.end) {
+          p.x+=p.face*clamp((other.x-p.x)*p.face-m.spacing,0,3);
+        }
         if (p.move==='backK') {
           if(p.frame<7) p.x-=p.face*10;
           if(p.frame>=10 && p.frame<17) p.x+=p.face*13;
@@ -242,9 +264,9 @@
       b.x = a.x + 113;
     }
 
-    strike(p, t, kind) {
-      const m = moveFor(p.id,kind);
+    strike(p, t, kind, m = moveFor(p.id,kind)) {
       const special=!!m.cost;
+      const rapid=m.hits && p.frame<m.end;
       const at = {x:t.x + Math.sign(p.x - t.x)*38, y:t.y + clamp(p.y+m.height-t.y,55,222), id:p.id, i:p.i};
       if (t.guard && t.parry) {
         t.energy = Math.min(100,t.energy + 16);
@@ -258,7 +280,7 @@
       }
       const guarding = t.guard || t.block;
       if (guarding) {
-        t.health = Math.max(0, t.health - (special ? 4 : 0));
+        t.health = Math.max(0, t.health - (special && !rapid ? 4 : 0));
         t.block = special ? 17 : 10;
         t.vx = (Math.sign(t.x-p.x) || p.face) * m.push * 0.62;
         t.energy = Math.min(100, t.energy + 5);
@@ -273,7 +295,7 @@
       t.vx = (Math.sign(t.x-p.x) || p.face) * m.push;
       if (t.y > 0) t.vy = Math.min(3, t.vy);
       const discharge=!!(m.electric && t.wet);
-      const damage=m.damage+(discharge?5:0);
+      const damage=m.damage+(discharge?5:0)+(m.slip && p.counter?5:0);
       p.comboDamage = (p.combo===1 ? 0 : p.comboDamage) + damage;
       if (m.water) t.wet=240;
       if (discharge) { t.wet=0; this.emit('discharge',at); }
@@ -281,26 +303,44 @@
       t.health = Math.max(0, t.health - damage);
       t.energy = Math.min(100, t.energy + damage*0.81);
       if (!special) p.energy = Math.min(100, p.energy + (m.technique?6:10));
-      this.freeze = special ? 8 : m.damage > 9 ? 6 : 4;
+      this.freeze = rapid ? 2 : special ? 8 : m.damage > 9 ? 6 : 4;
       this.emit('hit', {...at, kind, damage, combo:p.combo, discharge});
+    }
+
+    // A esquiva cobre a linha alta. Ataques no chão e golpes baixos continuam perigosos.
+    evade(target, height) {
+      const slip = moveFor(target.id,target.move)?.slip;
+      if (!slip || target.y || height<110 || target.frame<slip[0] || target.frame>slip[1]) return false;
+      if (!target.counter) this.emit('slip',{i:target.i,x:target.x});
+      target.counter=true;
+      return true;
     }
 
     collisions() {
       const hits = [];
       for (const p of this.fighters) {
         const t = this.fighters[1-p.i], m = moveFor(p.id,p.move);
-        if (!m || m.shot || m.field || p.landed || p.frame < m.start || p.frame > m.end) continue;
-        const dx = (t.x - p.x) * p.face, dy = p.y + m.height - t.y;
+        if (!m || m.shot || m.field || p.frame < m.start || p.frame > m.end) continue;
+        const pulse=m.hits?.find(hit=>hit.at===p.frame);
+        if (m.hits ? !pulse : p.landed || p.missed) continue;
+        const blow=pulse ? {...m,...pulse} : m;
+        const dx = (t.x - p.x) * p.face, dy = p.y + blow.height - t.y;
         if (dx > -20 && dx <= m.reach && dy >= (p.move==='upP' || p.move==='upK' ? -89 : 10) && dy <= 265) {
+          if (this.evade(t,dy)) {
+            // A mesma extensão de braço não pode acertar depois de passar pela guarda.
+            if (!m.hits) p.missed=true;
+            continue;
+          }
           p.landed = true;
-          hits.push([p,t,p.move]);
+          hits.push([p,t,p.move,blow]);
         }
       }
       this.shots = this.shots.filter(s => {
         const owner=this.fighters[s.owner], m=moveFor(owner.id,s.kind);
         s.x += s.face * m.speed;
         const t = this.fighters[1-s.owner];
-        if (Math.abs(t.x-s.x)<74 && t.y<=s.y+28 && s.y<=t.y+259) {
+        if (!s.passed && Math.abs(t.x-s.x)<74 && t.y<=s.y+28 && s.y<=t.y+259) {
+          if (this.evade(t,s.y-t.y)) {s.passed=true;return true;}
           if (owner.attackId===s.attackId && owner.move===s.kind) owner.landed=true;
           hits.push([owner,t,s.kind]);return false;
         }

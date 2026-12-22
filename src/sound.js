@@ -38,6 +38,9 @@
       case 'dash':case 'jump':case 'land':tone(890,110,.24,.46,0,'noise');break;
       case 'jab':case 'cross':case 'air':case 'kick':tone(2300,260,.25,.52,0,'noise');break;
       case 'charge':tone(121,518,.38,.17,0,'triangle');break;
+      case 'hook':tone(2800,90,.21,.57,0,'noise');tone(146,53,.18,.3);break;
+      case 'slip':tone(5200,480,.2,.41,0,'noise');tone(995,1460,.16,.1);break;
+      case 'flurry':tone(1350,370,.58,.46,0,'noise');tone(912,912,.52,.12);tone(1819,1819,.34,.06);break;
       case 'wave':tone(3000,170,.82,.63,0,'noise');tone(490,110,.7,.19);break;
       case 'burst':tone(730,45,.59,.83,0,'noise');tone(144,42,.55,.46);break;
       case 'forwardP':case 'forwardK':case 'backK':case 'upP':case 'upK':case 'downK':

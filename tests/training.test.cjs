@@ -7,7 +7,7 @@ function treino(first=2,rival=0) {
 }
 
 test('O treino começa em alcance de soco, sem limite de tempo nem comandos do rival',()=>{
-  for (const [first,rival] of [[2,0],[1,2],[0,1]]) {
+  for (const [first,rival] of [[2,0],[1,2],[0,1],[3,2],[0,3]]) {
     const d=treino(first,rival);
     const [a,b]=d.fighters;
     const initial=b.x;
