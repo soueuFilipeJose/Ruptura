@@ -39,9 +39,16 @@
   };
   const arena = image('altar'), elements = image('elementos'), portrait = document.querySelector('#portrait');
   const sky=image('tempestade'), blue=image('blue'), tech=image('tecnicas');
-  const sheets = [['rael','rael-extra'],['maira','maira-extra'],['blue-luta','blue-extra']]
-    .map((pair,i)=>[...pair.map(image),i===2?image('blue-tecnicas'):tech]);
-  const faces=[[264,93,319,319],[1010,134,314,314],[225,84,357,357]];
+  const sheets = [
+    [image('rael'),image('rael-extra'),tech],
+    [image('maira'),image('maira-extra'),tech],
+    api.blueFrames.sheets.map(image)
+  ];
+  const faces=[[264,93,319,319],[1010,134,314,314],[260,123,307,307]];
+  // Posição visual dos punhos e botas a partir do eixo no chão. O alcance
+  // usado na colisão continua em duel.js e roster.js.
+  const impacts={5:[102,187],6:[133,165],9:[157,193],10:[149,103],32:[67,251],33:[124,225],34:[153,49]};
+  const blueImpacts={5:[118,210],6:[138,198],9:[170,231],10:[177,111],32:[64,297],33:[150,210],34:[180,21]};
   const ctx = document.querySelector('#stage').getContext('2d',{alpha:false});
   const wind = document.querySelector('#wind').getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -129,6 +136,7 @@
     shake = Math.max(0,shake-1.25*dt);
   }
   function pose(p,duel) {
+    if(p.id===2)return api.blueFrames.pose(p,duel);
     const f=p.frame;
     if (duel.phase==='result'||duel.phase==='over') {
       if (duel.winner<0) return 0;
@@ -139,10 +147,7 @@
     if (p.guard || p.block) return 7;
     if(p.y && (p.move==='downK'||p.move==='downP')) return 26;
     switch (p.move) {
-      case 'storm':return f<5?35:f<10?36:f<16?37:f<36?38:39;
-      case 'backP':
-        if(p.id===2)return f<6?36:f<11?37:f<24?38:f<32?39:36;
-        return f<5?1:f<10?12:f<29?35:4;
+      case 'backP':return f<5?1:f<10?12:f<29?35:4;
       case 'forwardP':return f<3?4:f<9?12:f<21?13:1;
       case 'forwardK':return f<4?3:f<9?8:f<21?10:f<27?8:2;
       case 'backK':return f<7?2:f<15?8:f<24?9:f<30?8:1;
@@ -166,13 +171,14 @@
   }
   function body(p,frame,x,y,opacity=1) {
     const [l,t,r,b,pivot,scale=1]=frames[p.id][frame];
-    const unit = scale * (p.id===0 ? .935 : .902);
+    const unit = p.id===2 ? scale : scale*(p.id===0 ? .935 : .902);
+    const sheet = p.id===2 ? api.blueFrames.sheetIndex[frame] : frame>>4;
     ctx.save();
     ctx.translate(x,floor-y);
     ctx.scale(p.face,1);
     ctx.globalAlpha = opacity;
     if (p.flash>2 && frame!==15 && !reduced) ctx.filter='brightness(1.95) saturate(.55)';
-    ctx.drawImage(sheets[p.id][frame>>4],l,t,r-l,b-t,(l-pivot)*unit,(t-b)*unit,(r-l)*unit,(b-t)*unit);
+    ctx.drawImage(sheets[p.id][sheet],l,t,r-l,b-t,(l-pivot)*unit,(t-b)*unit,(r-l)*unit,(b-t)*unit);
     if(p.id===2 && opacity===1 && frame!==15) sparks(frame,pivot,b,unit);
     ctx.restore();
   }
@@ -180,7 +186,8 @@
   // acompanha o corpo e os ramos se renovam em intervalos curtos.
   function sparks(frame,pivot,base,unit) {
     const time=reduced?4:clock;
-    const power=frame>=35?1.18:1;
+    const charging=(frame>=35 && frame<=39)||(frame>=72 && frame<=79);
+    const power=charging?1.18:1;
     ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
     ctx.filter='none';
     for(const [ex,ey,hx,hy] of api.blueFrames.arms[frame]){
@@ -312,8 +319,14 @@
       y=Math.max(0,p.y-d.elapsed*10);
       if (fr===30) y+=Math.sin((d.elapsed-5)/18*Math.PI)*108;
       if (fr===30||fr===15) x=Math.min(161+958,Math.max(161,p.x-p.face*75));
-    } else if (p.walk && !p.backward) y+=[1,12,2,15][fr-20]||0;
-    if (!end && fr===10 && p.move==='forwardK') y+=42;
+    } else if (p.walk && !p.backward && !p.landing && !p.stun) {
+      if(p.id===2)y+=Math.max(0,Math.sin((p.walk-4)*Math.PI/6))*7;
+      else y+=[1,12,2,15][fr-20]||0;
+    }
+    if (!end && p.move==='forwardK'){
+      if(p.id===2)y+=Math.min(42,Math.max(0,Math.min(p.frame-5,26-p.frame))*7);
+      else if(fr===10)y+=42;
+    }
     const dash=!end && (p.dash || (p.move==='forwardK' && p.frame>=5 && p.frame<=15) || (p.move==='burst'&&p.frame>12&&p.frame<29));
     if (dash) {
       const dir=p.dash?p.dashDir:p.face;
@@ -334,13 +347,16 @@
       column(p.id,p.x+p.face*163,floor-y,Math.min(1,(30-p.frame)/6),1);
     }
     if (fr===35 && p.id!==2) glow(x+80*p.face,floor-y-247,64,c[1]+'c9');
+    const contact=(p.id===2?blueImpacts:impacts)[fr];
     if (p.move==='burst'||p.move==='wave'||p.move==='forwardP') {
-      if (fr===12) comet(p.id,p.x-77*p.face,y+134,p.face,.25+p.frame*.035);
+      if (fr===12) {
+        const [offset,height]=p.id===2?[53,149]:[77,134];
+        comet(p.id,p.x-offset*p.face,y+height,p.face,.25+p.frame*.035);
+      }
       if (fr===6) comet(0,p.x+124*p.face,164,p.face,1.03);
-    } else if ([5,6,9,10,32,33,34].includes(fr)) {
+    } else if (contact) {
       const kick=[9,10,33,34].includes(fr);
-      const reach=({5:102,6:133,9:157,10:149,32:67,33:124,34:153})[fr];
-      const height=({5:187,6:165,9:193,10:103,32:251,33:225,34:49})[fr];
+      const [reach,height]=contact;
       const alpha=Math.max(0,1-(p.frame-move.start)*.085);
       ctx.save();ctx.translate(x,floor-y-height);ctx.scale(p.face,1);
       ctx.globalAlpha=Math.min(1,alpha);

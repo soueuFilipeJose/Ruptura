@@ -1,7 +1,8 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {Motion,guide,arrows,dir8} = require('../src/motion.js');
-const {Duel,cast,techniques} = require('../src/duel.js');
+const {Duel,cast,techniques,moveFor} = require('../src/duel.js');
+const {sheets,sheetIndex,frames,arms,pose}=require('../src/blue.js');
 
 function setup(first=2,rival=0,dist=145) {
   const d=new Duel(first,false,1,Math.random,rival);
@@ -123,22 +124,92 @@ test('CPU com Blue usa técnicas de meia-lua e conclui a partida',()=>{
   assert.ok(moves.size>=2);assert.deepEqual(d.wins,[0,2]);
 });
 
-test('As 40 poses da Blue têm manoplas dentro dos recortes e a invocação conserva a altura da guarda',()=>{
-  const {frames,arms}=require('../src/blue.js');
-  assert.equal(frames.length,40);
+test('os 96 recortes da Blue cabem nas folhas e incluem as manoplas',()=>{
+  const sizes=sheets.map(name=>{
+    const webp=require('node:fs').readFileSync(require.resolve('../art/'+name+'.webp'));
+    assert.equal(webp.toString('ascii',12,16),'VP8X');
+    return [webp.readUIntLE(24,3)+1,webp.readUIntLE(27,3)+1];
+  });
+  assert.equal(frames.length,96);
   assert.equal(arms.length,frames.length);
+  assert.equal(sheetIndex.length,frames.length);
   for(const [i,[l,t,r,b,pivot,scale]] of frames.entries()){
+    const [width,height]=sizes[sheetIndex[i]];
     assert.ok(l>=0 && t>=0 && l<pivot && pivot<r && t<b && scale>0);
-    assert.ok(r<=(i<32?1254:1774) && b<=(i<32?1254:887));
+    assert.ok(r<=width && b<=height,'Recorte fora da folha na pose '+i);
     assert.ok(arms[i].length>0);
     for(const [ex,ey,hx,hy] of arms[i]){
       assert.ok([ex,hx].every(x=>x>=l && x<r),'Posição horizontal na pose '+i);
       assert.ok([ey,hy].every(y=>y>=t && y<b),'Posição vertical na pose '+i);
     }
   }
-  // Medições dos desenhos, sem contar o braço levantado.
+});
+test('a altura dos pés ao cabelo se mantém ao conjurar a chuva e o especial',()=>{
   const height=(index,top)=>(frames[index][3]-top)*frames[index][5];
-  for(const [i,top] of [[35,23],[36,469],[37,469],[38,469],[39,469]]){
-    assert.ok(Math.abs(height(i,top)-height(0,11))<1);
+  // Topo do cabelo medido nos desenhos, sem contar a mão erguida.
+  for(const [start,tops] of [[35,[61,508,508,508,508]],[72,[17,17,17,16,470,471,471,470]]]){
+    tops.forEach((top,i)=>assert.ok(Math.abs(height(start+i,top)-height(0,36))<1,'Escala na pose '+(start+i)));
   }
+});
+test('a Blue usa oito desenhos por passada, nove no salto e quatro na respiração',()=>{
+  const d=setup(2,0,600),p=d.fighters[0];
+  function cycle(n,input){
+    const result=[];
+    for(let i=0;i<n;i++){d.step(input);result.push(pose(p,d));}
+    return result;
+  }
+  const idle=cycle(48,{});
+  assert.equal(new Set(idle).size,4);
+  assert.deepEqual(cycle(48,{}),idle);
+  for(const [dir,ticks] of [[1,24],[-1,32]]){
+    const steps=cycle(ticks,{dir});
+    assert.equal(new Set(steps).size,8);
+    assert.deepEqual(cycle(ticks,{dir}),steps);
+    d.step();
+  }
+  d.step({jump:true});
+  const jumps=new Set();
+  for(let i=0;i<60 && p.y>0;i++){jumps.add(pose(p,d));d.step();}
+  assert.equal(p.y,0);
+  assert.equal(jumps.size,9);
+  assert.equal(pose(p,d),27);
+});
+test('as transições cobrem as 96 poses e preservam o desenho de impacto nas janelas de acerto',()=>{
+  const seen=new Set();
+  const sample=d=>{
+    const frame=pose(d.fighters[0],d);
+    assert.ok(frames[frame]);
+    seen.add(frame);
+    return frame;
+  };
+  const strikes={jab:5,cross:6,kick:9,air:10,forwardP:13,forwardK:10,backP:37,backK:9,upP:32,upK:33,downP:85,downK:34,storm:75};
+  for(const [move,impact] of Object.entries(strikes)){
+    const d=setup(),p=d.fighters[0],m=moveFor(2,move);
+    if(move==='air')d.step({jump:true});
+    d.attack(p,move);
+    const poses=new Set();
+    for(let i=0;i<m.total+12 && p.move;i++){
+      const frame=sample(d);
+      poses.add(frame);
+      if(p.frame===m.start || (!m.shot && !m.field && move!=='downP' && p.frame>m.start && p.frame<=m.end))
+        assert.equal(frame,impact,move+' no quadro '+p.frame);
+      d.step();
+    }
+    assert.ok(poses.size>=6,move);
+  }
+  const d=setup(2,0,500);
+  for(const [ticks,input] of [[48,{}],[24,{dir:1}],[32,{dir:-1}],[10,{dash:1}],[1,{jump:true}],[55,{}],[12,{guard:true}]]){
+    for(let i=0;i<ticks;i++){d.step(input);sample(d);}
+  }
+  for(const guard of [true,false]){
+    const fight=setup();
+    step(fight,12,{guard});
+    for(let i=0;i<70;i++){fight.step({guard},i?{}:{attack:'upP'});sample(fight);}
+  }
+  for(const winner of [0,1]){
+    const result=setup();
+    result.fighters[1-winner].health=0;
+    for(let i=0;i<85;i++){result.step();sample(result);}
+  }
+  assert.deepEqual(frames.map((_,i)=>i).filter(i=>!seen.has(i)),[]);
 });

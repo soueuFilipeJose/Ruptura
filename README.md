@@ -72,7 +72,9 @@ Comece perto do rival. Pressione o próximo comando assim que o golpe anterior a
 
 A simulação de combate em JavaScript roda a 60 Hz. O jogo usa Canvas 2D e Web Audio. As regras ficam em **src/duel.js**, os perfis e as técnicas em **src/roster.js** e o reconhecimento de meias-luas em **src/motion.js**.
 
-**src/menu.js** desenha a seleção e o Arcade. Rael e Maíra usam 36 desenhos cada. **src/blue.js** define os recortes e os pontos das manoplas nas 40 poses de Blue. A escala da invocação usa a distância dos pés ao topo do cabelo. **src/render.js** desenha as faíscas sobre as manoplas e a nuvem sobre o alvo.
+**src/menu.js** desenha a seleção e o Arcade. Rael e Maíra usam 36 desenhos cada. **src/blue.js** organiza as 96 poses de Blue em sete folhas e define quando exibir cada desenho. A respiração usa quatro poses, o avanço e o recuo usam oito cada e o salto usa nove. As transições dos golpes respeitam os tempos de acerto e de cancelamento do combate.
+
+A escala da invocação usa a distância dos pés ao topo do cabelo. **src/render.js** desenha as faíscas sobre as manoplas e a nuvem sobre o alvo, separadamente do corpo da lutadora.
 
 Com Node.js 20 ou superior, rode os testes e gere uma cópia portátil na raiz do projeto.
 

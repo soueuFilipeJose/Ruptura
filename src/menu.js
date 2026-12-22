@@ -56,7 +56,7 @@
   }
   function hero(id,right,eyeX,eyeY,zoom) {
     // Pontos de referência nos olhos. Os dois lados olham para o centro.
-    const [x,y,sx,sw,scale]=[[454,259,0,753,1],[1150,309,768,768,1],[457,268,0,1086,.94]][id];
+    const [x,y,sx,sw,scale]=[[454,259,0,753,1],[1150,309,768,768,1],[459,278,0,1086,1]][id];
     const img=id===2?blue:portrait;
     ctx.save();ctx.translate(eyeX,eyeY);
     ctx.scale((right===(id===1)?1:-1)*zoom*scale,zoom*scale);
