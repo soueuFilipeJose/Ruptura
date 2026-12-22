@@ -44,11 +44,11 @@
     [image('maira'),image('maira-extra'),tech],
     api.blueFrames.sheets.map(image)
   ];
-  const faces=[[264,93,319,319],[1010,134,314,314],[260,123,307,307]];
+  const faces=[[264,93,319,319],[1010,134,314,314],[242,98,342,342]];
   // Posição visual dos punhos e botas a partir do eixo no chão. O alcance
   // usado na colisão continua em duel.js e roster.js.
   const impacts={5:[102,187],6:[133,165],9:[157,193],10:[149,103],32:[67,251],33:[124,225],34:[153,49]};
-  const blueImpacts={5:[118,210],6:[138,198],9:[170,231],10:[177,111],32:[64,297],33:[150,210],34:[180,21]};
+  const blueImpacts={5:[113,201],6:[131,188],9:[165,224],10:[171,111],32:[63,287],33:[145,204],34:[166,16]};
   const ctx = document.querySelector('#stage').getContext('2d',{alpha:false});
   const wind = document.querySelector('#wind').getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -350,7 +350,7 @@
     const contact=(p.id===2?blueImpacts:impacts)[fr];
     if (p.move==='burst'||p.move==='wave'||p.move==='forwardP') {
       if (fr===12) {
-        const [offset,height]=p.id===2?[53,149]:[77,134];
+        const [offset,height]=p.id===2?[53,145]:[77,134];
         comet(p.id,p.x-offset*p.face,y+height,p.face,.25+p.frame*.035);
       }
       if (fr===6) comet(0,p.x+124*p.face,164,p.face,1.03);

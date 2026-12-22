@@ -147,8 +147,8 @@ test('os 96 recortes da Blue cabem nas folhas e incluem as manoplas',()=>{
 test('a altura dos pés ao cabelo se mantém ao conjurar a chuva e o especial',()=>{
   const height=(index,top)=>(frames[index][3]-top)*frames[index][5];
   // Topo do cabelo medido nos desenhos, sem contar a mão erguida.
-  for(const [start,tops] of [[35,[61,508,508,508,508]],[72,[17,17,17,16,470,471,471,470]]]){
-    tops.forEach((top,i)=>assert.ok(Math.abs(height(start+i,top)-height(0,36))<1,'Escala na pose '+(start+i)));
+  for(const [start,tops] of [[35,[49,494,494,496,496]],[72,[8,8,8,8,451,450,450,450]]]){
+    tops.forEach((top,i)=>assert.ok(Math.abs(height(start+i,top)-height(0,29))<1,'Escala na pose '+(start+i)));
   }
 });
 test('a Blue usa oito desenhos por passada, nove no salto e quatro na respiração',()=>{
