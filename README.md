@@ -20,6 +20,8 @@ Pressione **R** ou toque no botão de reinício para limpar a arena e voltar às
 - **Rael** ganha terreno com fogo. **Punho de Brasa** percorre parte da arena em velocidade. Use Erupção para pressionar quem espera à distância.
 - **Maíra** luta a distância com **Maré Crescente**. Redemoinho puxa o rival para perto, permitindo emendar um golpe curto.
 
+O retrato de seleção da Blue está disponível em [PNG com fundo transparente](art/selecao/Blue.png) e no [WebP usado pelo jogo](art/blue.webp).
+
 ## Controles
 
 | Ação | J1 | J2 |
