@@ -65,12 +65,12 @@ test('Vendaval respeita alcance, energia, defesa contínua e aparo no primeiro s
   low.step({attack:'special'});
   assert.ok(low.fighters[0].dry);
   assert.equal(low.fighters[0].move,'');
-  const block=setup(330);
-  block.step({attack:'special'},{guard:true});wait(block,80,{},{guard:true});
+  const block=setup(270);
+  block.step({attack:'special'},{dir:1});wait(block,80,{},{dir:1});
   assert.equal(block.fighters[1].health,96);
   assert.equal(block.drain().filter(e=>e.type==='block').length,5);
   const parry=setup();
-  parry.step({attack:'special'});wait(parry,8);wait(parry,2,{},{guard:true});
+  parry.step({attack:'special'});wait(parry,8);wait(parry,2,{},{dir:1});
   assert.ok(parry.fighters[0].stun);assert.equal(parry.fighters[0].move,'');
   wait(parry,65);assert.equal(parry.fighters[1].health,100);
   assert.ok(parry.drain().some(e=>e.type==='parry'));
@@ -78,11 +78,11 @@ test('Vendaval respeita alcance, energia, defesa contínua e aparo no primeiro s
 
 test('a esquiva evita socos e projéteis altos uma vez, com bônus só no direto de resposta',()=>{
   for(const attack of ['light','forwardP','']){
-    const d=setup(152);
+    const d=setup(150,0);
     d.step({attack:'backP'},{attack});wait(d,60);
     const [a,b]=d.fighters;
     assert.equal(a.health,100);
-    assert.equal(b.health,attack?85:90);
+    assert.equal(b.health,attack==='light'?82:attack?85:90);
     assert.equal(d.drain().filter(e=>e.type==='slip').length,attack?1:0);
     d.step({attack:'backP'});wait(d,25);
     assert.equal(a.counter,false);
@@ -90,17 +90,17 @@ test('a esquiva evita socos e projéteis altos uma vez, com bônus só no direto
   }
 });
 
-test('a rasteira e a chuva atravessam a esquiva e acertar tarde não dá bônus',()=>{
-  const low=setup(150);
+test('rasteiras e ataques de área atravessam a esquiva e acertar tarde não dá bônus',()=>{
+  const low=setup(150,0);
   low.step({attack:'backP'},{attack:'downK'});wait(low,20);
-  assert.equal(low.fighters[0].health,90);
+  assert.equal(low.fighters[0].health,88);
   assert.equal(low.fighters[1].health,100);
-  const rain=setup(150);
-  rain.step({},{attack:'backP'});wait(rain,16);
-  rain.step({attack:'backP'});wait(rain,10);
-  assert.ok(rain.fighters[0].wet>0);
-  assert.equal(rain.fighters[0].counter,false);
-  const late=setup(145);
+  const field=setup(150,0);
+  field.step({},{attack:'backP'});wait(field,20);
+  field.step({attack:'backP'});wait(field,11);
+  assert.equal(field.fighters[0].health,85);
+  assert.equal(field.fighters[0].counter,false);
+  const late=setup(145,0);
   late.step({},{attack:'light'});wait(late,4);
   late.step({attack:'backP'});
   assert.equal(late.fighters[0].health,94);
@@ -119,8 +119,8 @@ test('a CPU de Ícaro alcança cada rival nos três níveis e fecha os duelos',(
   }
 });
 
-test('os 64 recortes cabem nas folhas e cada impacto tem uma luva animada',()=>{
-  assert.equal(frames.length,64);
+test('os 80 recortes cabem nas folhas e cada impacto tem uma luva animada',()=>{
+  assert.equal(frames.length,80);
   const sizes=sheets.map(name=>{
     const file=fs.readFileSync(require.resolve('../art/'+name+'.webp'));
     assert.equal(file.toString('ascii',12,16),'VP8X');
@@ -140,5 +140,21 @@ test('os 64 recortes cabem nas folhas e cada impacto tem uma luva animada',()=>{
       assert.ok(frame);
       if(m.hits?m.hits.some(h=>h.at===p.frame):p.frame===m.start)assert.ok(frame.length===9,move);
     }
+  }
+});
+
+test('Gazela passa por cima da varredura e Sombra esquiva do tiro nos dois lados',()=>{
+  for(const side of [0,1])for(const [move,response,damage] of [['fullForwardK','downK',16],['fullBackP','forwardP',20]]){
+    const d=new Duel(side?2:boxer,false,1,Math.random,side?boxer:2);
+    d.phase='fight';
+    d.fighters[1].x=d.fighters[0].x+171;
+    const inputs=[{attack:move},{attack:response}];
+    if(side)inputs.reverse();
+    d.step(...inputs);wait(d,80);
+    const events=d.drain();
+    assert.equal(d.fighters[side].health,100);
+    assert.equal(d.fighters[1-side].health,100-damage);
+    assert.equal(events.some(e=>e.type==='slip'),move==='fullBackP');
+    assert.deepEqual(events.filter(e=>e.type==='hit').map(e=>e.kind),[move]);
   }
 });

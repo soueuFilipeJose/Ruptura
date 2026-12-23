@@ -45,14 +45,22 @@
     match(face,now) {
       const points=this.path.filter(p=>now-p.time<=540);
       if(points.length<3 || now-points.at(-1).time>185) return '';
-      // Uma meia-lua completa também termina em um arco de 90 graus.
+      // Só considerar o arco longo se os cinco passos girarem no mesmo sentido.
       const [a,b,c]=points.slice(-3);
       if(c.time-a.time>395 || c.time-b.time>220 || b.time-a.time>240) return '';
       const steps=[a,b,c].map(p=>wheel.indexOf(p.code));
       const delta=(steps[1]-steps[0]+8)%8;
       if(steps[2]%2 || ![1,7].includes(delta) || (steps[2]-steps[1]+8)%8!==delta) return '';
       const end=steps[2]/2;
-      return axes[face<0 && end%2===0?(end+2)%4:end];
+      const axis=axes[face<0 && end%2===0?(end+2)%4:end];
+      if (points.length>=5 && end%2===0) {
+        const path=points.slice(-5);
+        if(path.every((p,i)=>!i || (p.time-path[i-1].time<=240 &&
+            (wheel.indexOf(p.code)-wheel.indexOf(path[i-1].code)+8)%8===delta))) {
+          return axis==='forward'?'fullForward':'fullBack';
+        }
+      }
+      return axis;
     }
     press(button,face,now) {
       const axis=this.match(face,now);

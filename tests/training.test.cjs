@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {Duel,TICKS,MOVES} = require('../src/duel.js');
+const {Duel,TICKS,MOVES,moveFor} = require('../src/duel.js');
 
 function treino(first=2,rival=0) {
   return new Duel(first,true,2,()=>assert.fail('A CPU parada não deve tomar decisões'),rival,true);
@@ -29,14 +29,14 @@ test('O alvo recebe combos mesmo ao zerar a vida e se recupera no intervalo',()=
   const d=treino(), [a,b]=d.fighters, start=b.x;
   b.health=5;
   d.step({attack:'light'});
-  for(let i=0;i<5;i++) d.step();
+  for(let i=0;i<moveFor(a.id,'jab').start;i++) d.step();
   assert.equal(b.health,0);
-  assert.equal(a.comboDamage,6);
+  assert.equal(a.comboDamage,10);
   assert.ok(d.freeze>0);
   d.step({attack:'light'},{attack:'heavy'});
   for(let i=0;i<25;i++) d.step();
   assert.equal(a.combo,2);
-  assert.equal(a.comboDamage,14);
+  assert.equal(a.comboDamage,21);
   assert.equal(b.attackId,0);
   assert.equal(d.phase,'fight');
   assert.equal(b.health,0);
@@ -48,22 +48,17 @@ test('O alvo recebe combos mesmo ao zerar a vida e se recupera no intervalo',()=
   d.step({attack:'special'});
   for(let i=0;i<50;i++) d.step();
   assert.equal(a.combo,1);
-  assert.equal(a.comboDamage,19);
+  assert.equal(a.comboDamage,23);
 });
 
-test('Chuva e descarga funcionam com energia infinita no treino',()=>{
-  const d=treino(),[a,b]=d.fighters;
-  d.step({attack:'backP'});
-  for(let i=0;i<54;i++) d.step();
-  assert.ok(b.wet);
-  assert.equal(b.health,90);
-  d.step({attack:'special'});
-  assert.equal(a.energy,100);
-  for(let i=0;i<50;i++) d.step();
-  assert.equal(b.health,66);
-  assert.equal(b.wet,0);
-  assert.equal(a.comboDamage,24);
-  assert.equal(a.energy,100);
+test('os cartuchos de Bento são limitados mesmo com energia livre',()=>{
+  const d=treino(),[a]=d.fighters;
+  d.step({attack:'fullBackP'});for(let i=0;i<70;i++)d.step();
+  assert.equal(a.ammo,0);
+  d.step({attack:'forwardP'});
+  assert.equal(a.move,'reload');
+  for(let i=0;i<50;i++)d.step();
+  assert.equal(a.ammo,2);assert.equal(a.energy,100);
 });
 
 test('Um duelo normal continua com introdução, energia finita, tempo e nocaute',()=>{

@@ -2,98 +2,91 @@
 
 # Ruptura
 
-Jogo de luta 2D em português. No Altar do Poente, quatro lutadores disputam duelos de até 60 segundos por round. Vence quem conquistar dois rounds. Empates não dão ponto.
+Jogo de luta 2D em português para navegador. Quatro lutadores disputam o Altar do Poente. Cada round dura 60 segundos. Vence o primeiro a ganhar dois rounds. Empates não dão ponto.
 
-Abra **index.html** com as pastas **art** e **src** ao lado. O jogo funciona offline. Na seleção, toque em **J1**, **J2** ou **CPU** e escolha um rosto no centro. As ilustrações laterais mostram a dupla escolhida. As setas laterais escolhem o personagem. As verticais mudam o jogador em edição. O botão ⇄ troca os lados.
+Abra **index.html** com as pastas **art** e **src** ao lado. Na seleção, escolha **J1**, **J2** ou **CPU** e toque em um rosto. As ilustrações laterais acompanham a escolha. As setas horizontais mudam o lutador, as verticais mudam o jogador e ⇄ troca os lados.
 
-## Arcade
-
-**Treino** é a única opção do Arcade. Selecione seu lutador e o alvo e pressione **Treinar**. Na dificuldade **CPU parada**, o alvo recebe golpes e pode ser lançado ao ar, mas nunca anda, ataca ou se defende por conta própria.
-
-O tempo é livre, a energia fica cheia e a luta continua mesmo com a barra de vida zerada. Após 1,5 s sem acertos, o alvo no chão recupera a vida. O placar abaixo dos lutadores mostra os acertos e o dano da última sequência.
-
-Pressione **R** ou toque no botão de reinício para limpar a arena e voltar às posições iniciais. Para mudar a dupla, pause e escolha **Trocar lutadores**. Os modos **Contra a CPU** e **Dois jogadores** ficam no menu principal.
-
-## Lutadores
-
-- **Ícaro** é um boxeador rápido. Entre com o Direto Voador, ataque o corpo com o Pêndulo ou use a Esquiva de Ombro para responder a um ataque alto. Seu especial **Vendaval** combina cinco socos e termina em um gancho.
-- **Blue** invoca chuva, controla água e descarrega raios. Gota Cortante, Nuvem de Chuva, Fonte Pluvial e Rasteira de Maré molham o adversário por 4 s. A próxima descarga soma 5 de dano e remove o efeito. O especial **Juízo da Tempestade** marca o chão antes de atingir a área. Saia do círculo para escapar.
-- **Rael** ganha terreno com fogo. **Punho de Brasa** percorre parte da arena em velocidade. Use Erupção para pressionar quem espera à distância.
-- **Maíra** luta a distância com **Maré Crescente**. Redemoinho puxa o rival para perto, permitindo emendar um golpe curto.
-
-Retratos de seleção com fundo transparente — [Ícaro](art/icaro.webp), [Blue em PNG](art/selecao/Blue.png) e [Blue em WebP](art/blue.webp).
-
-### Como jogar com Ícaro
-
-Ícaro anda mais rápido nos dois sentidos e precisa de menos tempo entre arrancadas. Todos os seus golpes são de curta ou média distância. O botão de chute vira **Crochê**, inclusive na tela de toque.
-
-- **Esquiva de Ombro** — faça ↓ ↙ ← + J logo antes de receber um ataque alto ou projétil. Se desviar, o direto de resposta passa de 10 para 15 de dano. Rasteiras, chuva e ataques de área ainda o atingem.
-- **Vendaval** — pressione L com pelo menos 50 de energia. Se os cinco socos acertarem, causam 22 de dano. Quem mantém a guarda sofre 4 no último golpe. Um aparo no primeiro contato interrompe a série.
+- **Contra a CPU** oferece os níveis Fácil, Normal e Difícil. Nos níveis mais altos, a CPU procura brechas e reage a padrões repetidos.
+- **Dois jogadores** usa um teclado compartilhado.
+- **Arcade → Treino** mantém a CPU parada, com tempo livre e energia infinita. O alvo reage aos golpes e recupera a vida após 1,5 segundo sem acertos, quando volta ao chão. Os cartuchos de Bento continuam limitados. Use **R** ou o botão de reinício para voltar às posições iniciais. Para trocar a dupla, pause e escolha **Trocar lutadores**.
 
 ## Controles
 
-| Ação | J1 | J2 |
+| Ação | Jogador 1 | Jogador 2 |
 |---|---|---|
 | Mover | A / D | ← / → |
 | Pular | W | ↑ |
-| Defender | S | ↓ |
-| Soco | J | 1 |
-| Chute ou crochê de Ícaro | K | 2 |
+| Compor direções para baixo | S | ↓ |
+| Recuar e defender | Segure A se o rival estiver à direita, D se estiver à esquerda | Segure a seta oposta ao rival |
+| Soco ou ataque de Bento | J | 1 |
+| Chute, crochê de Ícaro ou coronha de Bento | K | 2 |
 | Especial | L | 3 |
 
-Os números funcionam na fileira superior e no teclado numérico. Use **Esc** ou **P** para pausar. A lista de golpes fica na seleção, na pausa e em **Como jogar**. No celular, deslize o direcional de oito posições e ataque com o outro polegar. O modo local para dois jogadores usa um teclado compartilhado.
+Os números funcionam na fileira superior e no teclado numérico. Use **Esc** ou **P** para pausar. No celular, deslize o direcional com um polegar e ataque com o outro. Dois toques na mesma direção horizontal iniciam uma arrancada.
 
-Toque duas vezes na mesma direção para arrancar. Defenda no instante do contato para aparar. Uma defesa comum corta todo o dano dos golpes normais e das técnicas, mas deixa passar 4 de dano dos especiais. Cada especial consome 50 de energia. Ela volta com o tempo e ao trocar golpes.
+### Guarda e contra-ataques
 
-## Meias-luas
+Segure **para trás**. Seu lutador recua livremente e levanta a guarda quando o golpe se aproxima. Se o adversário passar por cima de você, inverta a direção. Mantenha o direcional até o último impacto de uma sequência. No ar, em arrancada, durante um golpe ou em recuperação, você fica vulnerável.
 
-Complete o arco e toque em soco ou chute (crochê para Ícaro). As técnicas de meia-lua não gastam energia. A tabela mostra o personagem olhando para a direita. Inverta esquerda e direita após cruzar o rival. No jogo, use os botões de direção e de tamanho do arco para consultar as duas formas.
+- **Bloqueio** evita o dano comum. Especiais bloqueados causam 4 de dano. Cada especial usa 50 de energia.
+- **Aparo** acontece ao iniciar o recuo no contato ou até dois quadros antes dele. Ele interrompe ataques corpo a corpo e concede 16 de energia.
+- **Quebra de guarda** com Demolição ou Punho giratório permite emendar J. Um aparo no instante certo ainda vence esses golpes.
+- **Brecha** aparece na recuperação de um golpe errado ou bloqueado. O atacante perde a opção de encadear o próximo golpe e demora de 4 a 12 quadros adicionais para ficar livre. Acertá-lo nesse período ou durante uma recarga dá **+3 de dano** e mais quatro quadros de atordoamento.
 
-| Final | Arco curto | Arco completo | Soco elemental | Chute elemental |
+## Lutadores
+
+**[Bento](art/bento.webp)** é um xerife de 52 anos. A curta distância, J bate com a escopeta e K desfere uma coronhada de 18 de dano. De longe, J vira Saque rápido, que dispara em 6 quadros e causa 7 de dano a média distância ou 5 a longa distância. A coronhada pesada leva 17 quadros para atingir o alvo. O especial **Última chamada** causa 23 de perto ou 12 à distância e usa energia.
+
+Os dois cartuchos aparecem ao lado da barra de energia. Um golpe físico que acerta repõe um cartucho. Tentar atirar sem munição suficiente inicia uma recarga de 45 quadros. Se Bento for atingido antes do quadro 32, ele perde a recarga. Aproveite esse intervalo para avançar contra ele.
+
+**[Ícaro](art/icaro.webp)** é um boxeador veloz. O botão K vira um crochê. Esquiva de ombro e Sombra podem evitar golpes altos e projéteis, acrescentando 5 de dano à resposta. Rasteiras e ataques de área continuam perigosos. O especial **Vendaval** encadeia cinco socos e termina em um gancho.
+
+**Rael** usa fogo para fechar a distância. Erupção marca o chão antes de levantar uma coluna de fogo. O especial **Punho de brasa** avança pela arena.
+
+**Maíra** controla a distância com água. Redemoinho puxa o rival para perto e o especial **Maré crescente** atravessa a arena.
+
+## Golpes e combos
+
+Com o lutador olhando para a direita, complete o movimento e aperte J ou K. Inverta as setas horizontais ao trocar de lado. Em **Golpes e combos**, alterne entre **90°** e **180°** e use a opção de espelhar as setas. A escolha no guia só muda a exibição. Todos os comandos estão ativos durante a luta.
+
+| Direcional | Ícaro + J | Ícaro + K | Bento + J | Bento + K |
 |---|---|---|---|---|
-| Frente | ↓ ↘ → | ← ↙ ↓ ↘ → | Projétil | Avanço |
-| Trás | ↓ ↙ ← | → ↘ ↓ ↙ ← | Marca o alvo no chão | Recua e contra-ataca |
-| Cima | → ↗ ↑ | ↓ ↘ → ↗ ↑ | Gancho | Chute antiaéreo |
-| Baixo | → ↘ ↓ | ↑ ↗ → ↘ ↓ | Coluna elemental | Rasteira |
+| ↓ ↘ → | Jab de encontro | Direto voador | Saque rápido | Aríete |
+| ↓ ↙ ← | Esquiva de ombro | Passo de volta | Tiro de recuo | Rebate |
+| → ↗ ↑ | Gancho curto | Gancho alado | Alavanca | Coronha alada |
+| → ↘ ↓ | Golpe no fígado | Pêndulo | Tiro rasteiro | Varredura |
+| **← ↙ ↓ ↘ →** | **Relâmpago triplo** | **Gazela** | **Bala de prata** | **Demolição** |
+| **→ ↘ ↓ ↙ ←** | **Sombra** | **Punho giratório** | **Fogo cruzado** | **Cavalo de pau** |
 
-Para fazer **↓ ↘ → + soco** no J1, segure S, pressione D com S ainda apertado, solte S e pressione J. O jogo mostra a sequência de direções no topo da tela e o nome do golpe reconhecido.
+Relâmpago triplo alterna alturas, Gazela salta sobre golpes baixos e Sombra recua antes de responder. Bala de prata é o disparo mais veloz de Bento. Fogo cruzado consome dois cartuchos e lança o adversário de perto. Cavalo de pau o puxa para encaixar uma coronhada.
 
-| Comando J1 | Rael | Maíra | Blue | Ícaro |
+| Direcional | Rael + J | Rael + K | Maíra + J | Maíra + K |
 |---|---|---|---|---|
-| Frente + J | Centelha | Flecha de Água | Gota Cortante | Jab de Encontro |
-| Frente + K | Passo de Brasa | Surfe de Combate | Passo de Raio | Direto Voador |
-| Trás + J | Erupção | Redemoinho | Nuvem de Chuva | Esquiva de Ombro |
-| Trás + K | Isca de Fogo | Ressaca | Arco Voltaico | Passo de Volta |
-| Cima + J | Punho Solar | Nascente | Trovão Ascendente | Gancho Curto |
-| Cima + K | Asa de Fênix | Lua de Espuma | Chute de Tormenta | Gancho Alado |
-| Baixo + J | Fenda Ardente | Gêiser | Fonte Pluvial | Golpe no Fígado |
-| Baixo + K | Rasteira de Cinzas | Correnteza | Rasteira de Maré | Pêndulo |
+| ↓ ↘ → | Centelha | Passo de brasa | Flecha de água | Surfe de combate |
+| ↓ ↙ ← | Erupção | Isca de fogo | Redemoinho | Ressaca |
+| → ↗ ↑ | Punho solar | Asa de fênix | Nascente | Lua de espuma |
+| → ↘ ↓ | Fenda ardente | Rasteira de cinzas | Gêiser | Correnteza |
 
-## Combos para treinar
+Rael e Maíra aceitam as meias-luas completas como atalhos dos respectivos arcos curtos.
 
-Comece perto do rival. Pressione o próximo comando assim que o golpe anterior acertar. Um ataque no vazio precisa terminar antes do próximo.
+### Sequências para experimentar no treino
 
-- **Oito acertos de Ícaro** — J, J, K, L. Encaixe jab, direto, crochê e Vendaval para causar 44 de dano. No J2, use 1, 1, 2, 3.
-- **Quatro acertos** — J, J, → ↗ ↑ + J, → ↗ ↑ + K. O gancho lança o oponente e o último golpe o alcança no ar.
-- **Rasteira e coluna** — → ↘ ↓ + K, → ↘ ↓ + J.
-- **Avanço e retorno** — ↓ ↘ → + K, ↓ ↙ ← + K.
-- **Preparação da Blue** — ↓ ↙ ← + J para chamar a chuva. Enquanto o indicador de alvo molhado estiver ativo, use ↓ ↘ → + K ou L. O adversário ainda pode se defender.
+Pressione o comando seguinte no impacto do anterior. Comece perto do alvo.
+
+- **Ícaro** · J, J, K, L. Oito acertos e 44 de dano em um alvo neutro.
+- **Bento** · → ↘ ↓ ↙ ← + K, L. Cavalo de pau aproxima o rival para Última chamada.
+- **Qualquer lutador** · J, J, → ↗ ↑ + J, → ↗ ↑ + K. Lance o adversário e complete no ar.
+- **Qualquer lutador** · ↓ ↘ → + K, ↓ ↙ ← + K. Avance e volte com um segundo golpe.
 
 ## Desenvolvimento
 
-A simulação de combate em JavaScript roda a 60 Hz. O jogo usa Canvas 2D e Web Audio. As regras ficam em **src/duel.js**, os perfis e as técnicas em **src/roster.js** e o reconhecimento de meias-luas em **src/motion.js**.
+A simulação roda a 60 Hz em JavaScript. O jogo usa Canvas 2D e Web Audio. As regras estão em **src/duel.js**, os golpes em **src/roster.js** e o reconhecimento dos comandos em **src/motion.js**. O arquivo **src/bento.js** organiza as 64 poses do xerife e alinha o clarão à boca do cano. **src/icaro.js** organiza as 80 poses do boxeador e os efeitos nas luvas.
 
-**src/menu.js** desenha a seleção e o Arcade. Rael e Maíra usam 36 desenhos cada. **src/blue.js** organiza as 96 poses de Blue em sete folhas e define quando exibir cada desenho. A respiração usa quatro poses, o avanço e o recuo usam oito cada e o salto usa nove. As transições dos golpes respeitam os tempos de acerto e de cancelamento do combate.
-
-A escala da invocação usa a distância dos pés ao topo do cabelo. **src/render.js** desenha as faíscas sobre as manoplas e a nuvem sobre o alvo, separadamente do corpo da lutadora.
-
-**src/icaro.js** organiza as 64 poses do boxeador em quatro folhas. Os recortes indicam a posição e o ângulo da luva para alinhar as fitas de vento a cada soco. Os cinco impactos do Vendaval têm tempos e alturas próprios em **src/roster.js**.
-
-Com Node.js 20 ou superior, rode os testes e gere uma cópia portátil na raiz do projeto.
+Com Node.js 20 ou superior, rode os testes e gere a versão portátil.
 
 ```sh
 node --test tests/*.test.cjs
 node tools/portable.cjs
 ```
 
-O arquivo **Ruptura.html** incorpora o código, as ilustrações e as fontes. Pode ser copiado sozinho. A fonte Barlow Condensed é distribuída sob a [SIL Open Font License 1.1](art/fonts/OFL.txt).
+O arquivo **Ruptura.html** inclui código, ilustrações, sons sintetizados e fontes para jogar offline. A fonte Barlow Condensed é distribuída sob a [SIL Open Font License 1.1](art/fonts/OFL.txt).

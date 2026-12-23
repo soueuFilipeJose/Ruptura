@@ -5,7 +5,7 @@
   const {portraits,arena,faces}=view.art;
   const canvas=document.getElementById('matchup'), ctx=canvas.getContext('2d');
   const ink='#0c1020', paper='#fff2cf', gold='#ffd081';
-  const colors=['#ff683a','#43eddc','#6fa6ff','#ffbf32'];
+  const colors=['#ff683a','#43eddc','#ff9769','#ffbf32'];
   const sides=['#ff673f','#56dbff'];
   let w,h,tall,button;
 
@@ -56,7 +56,7 @@
   }
   function hero(id,right,eyeX,eyeY,zoom) {
     // Pontos de referência nos olhos. Os dois lados olham para o centro.
-    const [x,y,sx,sw,scale]=[[454,259,0,753,1],[1150,309,768,768,1],[454,279,0,1086,1],[451,284,0,1086,.98]][id];
+    const [x,y,sx,sw,scale]=[[454,259,0,753,1],[1150,309,768,768,1],[409,261,0,1086,.79],[451,284,0,1086,.98]][id];
     const img=portraits[id];
     ctx.save();ctx.translate(eyeX,eyeY);
     ctx.scale((right===(id===1)?1:-1)*zoom*scale,zoom*scale);
@@ -188,13 +188,13 @@
   }
   function arcade() {
     const x=tall?360:353,y=tall?h*.685:352;
-    const bg=gradient(0,0,w,h,[[0,'#161429'],[.6,'#112e69ab'],[1,'#339cfa55']]);
+    const bg=gradient(0,0,w,h,[[0,'#161429'],[.6,'#77381aab'],[1,'#ff982855']]);
     box(0,0,w,h,bg);
     for(let i=0;i<41;i++){
       const d=(i*97)%h;
-      poly([[w,d],[w*.12,d+160],[w,d+4+i%9*6]],i%2?'#1146a455':'#c2f5ff28');
+      poly([[w,d],[w*.12,d+160],[w,d+4+i%9*6]],i%2?'#ab552055':'#ffe1b128');
     }
-    hero(2,true,tall?445:960,tall?h*.214:214,tall?Math.min(1.15,h/1100):1.32);
+    hero(2,true,tall?445:957,tall?h*.228:296,tall?Math.min(1.10,h/1200):1.32);
     box(0,0,w,h,gradient(0,0,tall?0:w,tall?h:0,[[0,tall?'#090f2040':ink],[.32,tall?'#090f2000':'#0c1020d9'],[.62,tall?ink:'#0c102000'],[1,tall?ink:'#0c102000']]));
     const titleY=tall?h*.506:154;
     brush(x,titleY+34,432,30,'#d2331d',-.07);

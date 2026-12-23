@@ -17,7 +17,8 @@ const html=read('index.html')
     let source=read(file);
     if(file==='src/render.js'){
       const used=Object.fromEntries(Object.entries(assets).filter(([key])=>!['duelo','ruptura'].includes(key)));
-      source=source.replace("img.src = 'art/' + path + '.webp';",()=> 'img.src = '+JSON.stringify(used)+'[path];');
+      source=source.replace('  const image = path => {',()=> '  const embeddedArt = '+JSON.stringify(used)+';\n  const image = path => {')
+        .replace("img.src = 'art/' + path + '.webp';", 'img.src = embeddedArt[path];');
     }
     return '<script>\n'+source+'\n</script>';
   })

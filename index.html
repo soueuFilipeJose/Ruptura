@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11131a">
-  <title>Ruptura • Duelo elemental</title>
+  <title>Ruptura • Altar do Poente</title>
   <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
@@ -41,7 +41,7 @@
         <button data-action="swap" aria-label="Trocar lutadores"></button>
         <button data-action="pick2" aria-pressed="false" aria-label="CPU"></button>
         <button data-action="rael" aria-label="Rael"></button>
-        <button data-action="blue" aria-label="Blue"></button>
+        <button data-action="bento" aria-label="Bento"></button>
         <button data-action="maira" aria-label="Maíra"></button>
         <button data-action="icaro" aria-label="Ícaro"></button>
         <button data-action="prev" aria-label="Diminuir dificuldade"></button>
@@ -57,25 +57,25 @@
             <tbody>
               <tr><td>Mover</td><td>A &nbsp; D</td><td>← &nbsp; →</td></tr>
               <tr><td>Pular</td><td>W</td><td>↑</td></tr>
-              <tr><td>Defender</td><td>S</td><td>↓</td></tr>
-              <tr><td>Soco</td><td>J</td><td>1</td></tr>
-              <tr><td>Chute ou crochê (Ícaro)</td><td>K</td><td>2</td></tr>
+              <tr><td>Recuar e defender</td><td>A ou D¹</td><td>← ou →¹</td></tr>
+              <tr><td>Soco ou ataque de Bento</td><td>J</td><td>1</td></tr>
+              <tr><td>Chute, crochê ou coronha</td><td>K</td><td>2</td></tr>
               <tr><td>Especial</td><td>L</td><td>3</td></tr>
             </tbody>
           </table>
-          <p>Vença dois rounds. O especial usa metade da energia. Toque duas vezes numa direção para arrancar. Defenda no instante do impacto para aparar.</p>
-          <p class="note">Esc pausa o duelo. No celular, deslize o direcional e toque nos golpes. Para dois jogadores, use um teclado.</p>
+          <p>¹ Segure para trás. Você recua e bloqueia quando o ataque se aproxima. Toque para trás no último instante para aparar. Dois toques dão uma arrancada.</p>
+          <p class="note">Golpes errados ou bloqueados deixam brechas. Acerte na recuperação para causar +3 de dano. O especial usa 50 de energia. Esc pausa.</p>
           <div class="book-buttons"><button class="brush" data-action="return">Voltar</button><button class="brush primary" data-action="moves">Golpes e combos</button></div>
         </div>
       </section>
       <section id="book" class="cover" hidden>
         <div class="book">
           <h2>Golpes e combos</h2>
-          <div class="tabs"><button data-action="list0">Rael</button><button data-action="list2">Blue</button><button data-action="list1">Maíra</button><button data-action="list3">Ícaro</button></div>
-          <div class="book-hint">Faça o arco e aperte o botão do golpe. No teclado, segure duas direções para fazer a diagonal. No celular, deslize o polegar pelo arco.</div>
+          <div class="tabs"><button data-action="list0">Rael</button><button data-action="list2">Bento</button><button data-action="list1">Maíra</button><button data-action="list3">Ícaro</button></div>
+          <div class="book-hint">Ícaro e Bento têm mais quatro golpes. Toque em 90° ou 180° para alternar os comandos.</div>
           <button class="flip" data-action="length">Arco curto · 90°</button>
           <button class="flip" data-action="flip" id="mirror">Olhando à direita ⇄</button>
-          <table><thead><tr><th>Meia-lua</th><th>Soco · J / 1</th><th><span id="heavyName">Chute</span> · K / 2</th></tr></thead>
+          <table><thead><tr><th>Meia-lua</th><th><span id="lightName">Soco</span> · J / 1</th><th><span id="heavyName">Chute</span> · K / 2</th></tr></thead>
           <tbody id="commands"></tbody></table>
           <p id="unique"></p>
           <p id="chain"></p>
@@ -118,7 +118,7 @@
         <span id="thumb"></span>
       </div>
       <div class="actions">
-        <button data-key="KeyJ">Soco</button><button data-key="KeyK" id="heavyPad">Chute</button><button data-key="KeyL">Especial</button>
+        <button data-key="KeyJ" id="lightPad">Soco</button><button data-key="KeyK" id="heavyPad">Chute</button><button data-key="KeyL">Especial</button>
       </div>
     </div>
     <div id="loading">Preparando a arena…</div>
@@ -127,7 +127,7 @@
   <script src="src/roster.js"></script>
   <script src="src/duel.js"></script>
   <script src="src/motion.js"></script>
-  <script src="src/blue.js"></script>
+  <script src="src/bento.js"></script>
   <script src="src/icaro.js"></script>
   <script src="src/render.js"></script>
   <script src="src/sound.js"></script>

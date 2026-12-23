@@ -8,7 +8,7 @@
     ['KeyA','KeyD','KeyW','KeyS','KeyJ','KeyK','KeyL'],
     ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Digit1','Digit2','Digit3']
   ];
-  let screen='home', previous='home', first=2, rival=0, slot=0, bookId=2, facing=1, fullArc=false, cpu=true, training=false, difficulty=1, duel=null;
+  let screen='home', previous='home', first=2, rival=3, slot=0, bookId=2, facing=1, fullArc=false, cpu=true, training=false, difficulty=1, duel=null;
   const held=new Set(), pointers=new Map(), paths=[new Motion(),new Motion()];
   const stick=$('stick'), thumb=$('thumb');
   let padFinger=null, stickX=0, stickY=0;
@@ -30,7 +30,10 @@
     findButton('pause').hidden=target!=='fight';
     findButton('reset').hidden=target!=='fight'||!training;
     $('again').textContent=training?'Reiniciar treino':'Reiniciar duelo';
-    if(target==='fight') $('heavyPad').textContent=cast[first].heavy || 'Chute';
+    if(target==='fight'){
+      $('lightPad').textContent=cast[first].light || 'Soco';
+      $('heavyPad').textContent=cast[first].heavy || 'Chute';
+    }
     $('changeFighter').hidden=!training;
     updatePad();
     $('status').textContent=({home:'Menu principal',arcade:'Arcade. Treino com CPU parada',select:'Escolha seu lutador',fight:training?'Treino com CPU parada':'Duelo no Altar do Poente',paused:'Jogo pausado',guide:'Como jogar',book:'Golpes e combos',result:$('victory').textContent})[screen];
@@ -65,23 +68,23 @@
   }
   function book(){
     const entry=cast[bookId];
+    $('lightName').textContent=entry.light || 'Soco';
     $('heavyName').textContent=entry.heavy || 'Chute';
     cast.forEach((person,id)=>findButton('list'+id).setAttribute('aria-pressed',String(id===bookId)));
     $('mirror').textContent='Olhando à '+(facing===1?'direita':'esquerda')+' ⇄';
     findButton('length').textContent=fullArc?'Arco completo · 180°':'Arco curto · 90°';
     $('commands').innerHTML=guide.map(({axis,arc,full,title})=>{
       const cell=button=>{
-        const m=entry.moves[axis+button];
-        const mode=m.water?' · Água':m.electric?' · Raio':'';
-        return '<td>'+m.title+'<small>'+m.info+mode+'</small></td>';
+        const long=axis==='forward'?'fullForward':'fullBack';
+        const m=fullArc && (axis==='forward'||axis==='back') && entry.arcs ? entry.moves[long+button] : entry.moves[axis+button];
+        return '<td>'+m.title+'<small>'+m.info+'</small></td>';
       };
       return '<tr><td>'+title+'<strong>'+arrows(fullArc?full:arc,facing)+'</strong></td>'+cell('P')+cell('K')+'</tr>';
     }).join('');
     $('unique').innerHTML='<em>'+entry.title+' · L / 3</em> &nbsp;'+entry.skill+(bookId===0?' '+entry.trap:'');
     const up=arrows(fullArc?'23698':'698',facing), down=arrows(fullArc?'89632':'632',facing);
-    const heavy=(entry.heavy || 'Chute').toLowerCase();
-    const second=entry.key==='icaro'?'Soco, soco, crochê, especial.':down+' + chute, '+down+' + soco.';
-    $('chain').innerHTML='<em>Combos</em> &nbsp; Soco, soco, '+up+' + soco, '+up+' + '+heavy+'.<br>'+second+' Encadeie os golpes ao acertar.';
+    const second=entry.arcs?'J → J → K → L':down+' + K → '+down+' + J';
+    $('chain').innerHTML='<em>Combos</em> &nbsp; J → J → ('+up+' + J) → ('+up+' + K)<br>'+second+' &nbsp; · &nbsp; Encadeie os golpes ao acertar.';
   }
   function act(action) {
     if(!ready) return;
@@ -98,7 +101,7 @@
         duel=null;slot=0;show('select');break;
       case 'pick1':case 'pick2':slot=Number(action==='pick2');select();break;
       case 'swap':[first,rival]=[rival,first];select();break;
-      case 'rael':case 'maira':case 'blue':case 'icaro':pick(cast.findIndex(f=>f.key===action));break;
+      case 'rael':case 'maira':case 'bento':case 'icaro':pick(cast.findIndex(f=>f.key===action));break;
       case 'moves':case 'techs':
         if(screen!=='guide')previous=screen;
         bookId=screen==='select' && slot?rival:first;
@@ -164,9 +167,9 @@
     });
   }
   function consume(i) {
-    const [dir,vertical]=axis(i), input=presses[i];
+    const [dir]=axis(i), input=presses[i];
     presses[i]={};
-    return {...input,...paths[i].consume(performance.now()),dir,guard:vertical<0};
+    return {...input,...paths[i].consume(performance.now()),dir};
   }
   function normalize(code){return code.replace(/^Numpad([1-3])$/,'Digit$1');}
   document.addEventListener('keydown',e=>{

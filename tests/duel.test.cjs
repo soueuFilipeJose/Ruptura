@@ -27,16 +27,16 @@ test('uma sequência de soco, soco e chute encaixa com comandos durante o impact
 });
 test('guarda, aparo e defesa do especial têm efeitos distintos',()=>{
   const d=setup();
-  step(d,12,{}, {guard:true});
-  d.step({attack:'heavy'},{guard:true});step(d,23,{}, {guard:true});
+  step(d,12,{}, {dir:1});
+  d.step({attack:'heavy'},{dir:1});step(d,23,{}, {dir:1});
   assert.equal(d.fighters[1].health,100);
   assert.ok(d.drain().some(e=>e.type==='block'));
-  const ii=setup();
-  ii.step({attack:'light'});step(ii,3);step(ii,4,{},{guard:true});
+  const ii=setup(119);
+  ii.step({attack:'light'});step(ii,3);step(ii,4,{},{dir:1});
   assert.ok(ii.drain().some(e=>e.type==='parry'));
   assert.ok(ii.fighters[0].stun>0);
   const iii=setup(380,1);
-  iii.step({attack:'special'});step(iii,73,{}, {guard:true});
+  iii.step({attack:'special'});step(iii,73,{}, {dir:1});
   assert.equal(iii.fighters[1].health,96);
 });
 test('fogo avança, água atinge à distância e faltando energia o especial falha',()=>{

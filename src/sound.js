@@ -30,6 +30,11 @@
   }
   function play(e) {
     if (!context||muted) return;
+    if(e.id===2 && api.moveFor(2,e.type)?.shot) {
+      tone(5800,140,.34,.9,0,'noise');tone(178,39,.42,.94);tone(930,70,.52,.55,.035,'noise');
+      if(e.type==='cannon')tone(112,32,.75,.78,.11);
+      return;
+    }
     switch (e.type) {
       case 'select': tone(440,550,.12,.26);tone(880,880,.19,.09,.045); break;
       case 'round': tone(196,95,.84,.65);tone(147,147,.97,.16,.15); break;
@@ -45,12 +50,11 @@
       case 'burst':tone(730,45,.59,.83,0,'noise');tone(144,42,.55,.46);break;
       case 'forwardP':case 'forwardK':case 'backK':case 'upP':case 'upK':case 'downK':
         tone(3100,160,.28,.41,0,'noise');tone(190,65,.14,.22);break;
-      case 'storm':case 'backP':tone(140,345,.49,.2,0,'triangle');break;
-      case 'rain':tone(4100,2000,.68,.25,0,'noise');break;
+      case 'backP':tone(140,345,.49,.2,0,'triangle');break;
+      case 'reload':tone(3300,800,.13,.45,0,'noise');tone(2100,420,.19,.61,.1,'noise');break;
+      case 'break':tone(2200,300,.38,.82,0,'noise');tone(175,51,.37,.85);break;
+      case 'fullBackK':case 'fullForwardK':case 'fullForwardP':case 'fullBackP':tone(3400,120,.35,.65,0,'noise');break;
       case 'column':case 'downP':tone(1300,90,.44,.65,0,'noise');break;
-      case 'discharge':tone(1040,144,.16,.24,0,'sawtooth');break;
-      case 'thunder':tone(6850,120,.22,.85,0,'noise');tone(185,39,.85,.81);
-        tone(520,63,.92,.75,.08,'noise');tone(84,33,.76,.52,.2);break;
       case 'hit':tone(186,34,.31,.87);tone(5900,350,.19,.85,0,'noise');
         if(e.damage>10) tone(90,39,.46,.57,.035);break;
       case 'block':tone(3900,1060,.13,.33,0,'noise');tone(312,187,.13,.26);break;

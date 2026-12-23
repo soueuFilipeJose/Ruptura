@@ -17,15 +17,45 @@
       stats:{forwardP:{speed:18,damage:9},backP:{push:-17,damage:8,stun:27},backK:{reach:258},upK:{reach:220},downP:{launch:9}}
     },
     {
-      key:'blue', name:'Blue', special:'storm', title:'Juízo da tempestade',
-      skill:'A nuvem lança um raio. Água e chuva molham por 4 s. O próximo golpe elétrico nesse prazo soma 5 de dano e seca o rival.',
-      names:['Gota cortante','Passo de raio','Nuvem de chuva','Arco voltaico','Trovão ascendente','Chute de tormenta','Fonte pluvial','Rasteira de maré'],
-      trap:'Chove duas vezes no local escolhido e molha o alvo.',
-      stats:{forwardP:{water:true},forwardK:{electric:true},backP:{damage:5,water:true,stun:14,push:1},backK:{electric:true},upP:{electric:true},upK:{electric:true},downP:{water:true},downK:{water:true}}
+      key:'bento', name:'Bento', special:'cannon', title:'Última chamada',
+      light:'Ataque', heavy:'Coronha', speed:[4.65,3.7], dashLock:46, shells:2,
+      skill:'Disparo forte de perto. O ataque básico dá coronhadas de perto e atira de longe. Cada pancada que acerta repõe um cartucho. Sem munição, tente atirar para recarregar.',
+      names:['Saque rápido','Aríete','Tiro de recuo','Rebate','Alavanca','Coronha alada','Tiro rasteiro','Varredura'],
+      basics:{
+        jab:{start:9,end:12,total:29,reach:201,height:163,damage:10,stun:18,push:3,dash:15},
+        cross:{start:11,end:14,total:35,reach:213,height:160,damage:11,stun:24,push:5,dash:22},
+        kick:{start:17,end:21,total:46,reach:226,height:146,damage:18,stun:28,push:13,dash:39},
+        air:{start:10,end:16,total:36,reach:192,height:90,damage:14,stun:21,push:8,dash:0},
+        reload:{title:'Recarregando',start:32,end:32,total:45,dash:0,reload:true},
+        cannon:{start:19,end:22,total:59,shot:true,cost:50,speed:40,range:1110,height:185,muzzle:170,damage:23,farDamage:12,stun:27,push:16,dash:0,recoil:8,launch:8}
+      },
+      stats:{
+        forwardP:{start:6,end:9,total:23,ammo:1,range:1110,speed:48,height:234,muzzle:150,damage:7,farDamage:5,stun:12,push:5,recoil:3,info:'Tiro rápido · 1 cartucho'},
+        forwardK:{start:15,end:19,total:43,reach:202,dash:152,damage:14,stun:28,info:'Avanço com a coronha'},
+        backP:{field:false,shot:true,ammo:1,start:9,end:12,total:32,range:880,speed:40,height:189,muzzle:169,damage:9,farDamage:6,push:9,recoil:11,info:'Tiro com recuo · 1 cartucho'},
+        backK:{start:17,end:21,total:44,reach:230,height:171,damage:17,info:'Recua e dá uma pancada'},
+        upP:{start:11,end:15,total:37,reach:185,damage:12,stun:30,info:'Lança com a coronha'},
+        upK:{start:10,end:17,total:45,reach:195,damage:14,info:'Golpe ascendente no ar'},
+        downP:{shot:true,ammo:1,start:8,end:12,total:29,speed:38,range:780,launch:0,damage:9,farDamage:6,height:92,muzzle:149,recoil:4,info:'Tiro baixo · 1 cartucho'},
+        downK:{start:13,end:18,total:38,height:55,reach:216,damage:13,info:'Varre as pernas com o cano'}
+      },
+      arcs:{
+        fullForwardP:{title:'Bala de prata',start:11,end:14,total:36,shot:true,ammo:1,speed:63,range:1110,damage:11,farDamage:8,height:247,muzzle:143,stun:19,push:10,recoil:5,info:'Tiro veloz · 1 cartucho'},
+        fullForwardK:{title:'Demolição',start:23,end:27,total:55,reach:223,dash:130,damage:21,height:146,stun:26,push:14,crush:true,info:'Quebra a guarda · siga com J'},
+        fullBackP:{title:'Fogo cruzado',start:13,end:17,total:48,shot:true,ammo:2,speed:34,range:385,height:189,muzzle:169,damage:16,stun:22,launch:8,push:12,recoil:6,info:'Lança de perto · 2 cartuchos'},
+        fullBackK:{title:'Cavalo de pau',start:17,end:21,total:46,reach:228,height:128,damage:15,stun:26,push:-10,info:'Puxa o rival · siga com J'}
+      }
     },
     {
       key:'icaro', name:'Ícaro', special:'flurry', title:'Vendaval',
       skill:'Avance com cinco socos. Use Esquiva de ombro contra um golpe alto ou projétil para somar 5 de dano na resposta.',
+      arcs:{
+        fullForwardP:{title:'Relâmpago triplo',start:7,end:19,total:39,dash:95,spacing:142,reach:183,push:1,stun:11,
+          hits:[{at:7,height:215,damage:4},{at:13,height:184,damage:4},{at:19,height:110,damage:6,push:7,stun:19}],info:'Dois jabs e um golpe no corpo'},
+        fullForwardK:{title:'Gazela',start:16,end:20,total:48,dash:191,reach:171,height:163,damage:16,push:12,stun:24,launch:6,info:'Salta sobre golpes baixos'},
+        fullBackP:{title:'Sombra',start:16,end:19,total:41,reach:198,damage:12,height:182,stun:22,push:9,slip:[3,14],info:'Recua, desvia e devolve'},
+        fullBackK:{title:'Punho giratório',start:21,end:25,total:53,reach:192,dash:68,damage:17,height:185,stun:26,push:12,crush:true,info:'Giro que quebra a guarda'}
+      },
       heavy:'Crochê', speed:[7.25,5.55], dashLock:29,
       names:['Jab de encontro','Direto voador','Esquiva de ombro','Passo de volta','Gancho curto','Gancho alado','Golpe no fígado','Pêndulo'],
       basics:{
@@ -67,6 +97,9 @@
     person.moves=Object.fromEntries(Object.entries(techniques).map(([key,base],i)=>[
       key,{...base,...person.stats[key],title:person.names[i],technique:true}
     ]));
+    for (const [key,move] of Object.entries(person.arcs || {})) {
+      person.moves[key]={dash:0,technique:true,...move};
+    }
   }
   const api={cast,techniques};
   if (typeof module!=='undefined') module.exports=api;
